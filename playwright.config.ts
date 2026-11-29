@@ -1,0 +1,32 @@
+import { defineConfig, devices } from "@playwright/test";
+
+const PORT = 3100;
+const baseURL = `http://localhost:${PORT}`;
+
+export default defineConfig({
+  testDir: "tests/e2e",
+  fullyParallel: true,
+  forbidOnly: Boolean(process.env.CI),
+  retries: process.env.CI ? 1 : 0,
+  reporter: process.env.CI ? "github" : "list",
+  use: {
+    baseURL,
+    trace: "retain-on-failure",
+  },
+  projects: [
+    { name: "desktop", use: { ...devices["Desktop Chrome"] } },
+    // CLAUDE.md: every page must work on a 360px-wide phone.
+    { name: "phone-360", use: { ...devices["Desktop Chrome"], viewport: { width: 360, height: 740 } } },
+  ],
+  webServer: {
+    // Mock auth replaces Supabase so the test needs no real project or inbox.
+    command: `pnpm exec next dev --port ${PORT}`,
+    url: baseURL,
+    reuseExistingServer: false,
+    timeout: 180_000,
+    env: {
+      E2E_MOCK_AUTH: "1",
+      NEXT_PUBLIC_SITE_URL: baseURL,
+    },
+  },
+});

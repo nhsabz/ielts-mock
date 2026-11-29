@@ -1,0 +1,76 @@
+# IELTS Practice
+
+A free, open-source IELTS practice web app for students in Bangladesh and everywhere else. Practise all four skills, get AI band estimates and feedback in English or Bangla, and see what to fix next.
+
+- Free for everyone: no paid plans, no ads, no tracking.
+- Band scores are AI estimates, not official IELTS results. Not affiliated with IELTS, the British Council, IDP or Cambridge.
+- License: [AGPL-3.0](LICENSE).
+
+See [SPEC.md](SPEC.md) for the full feature plan and [BUILD_GUIDE.md](BUILD_GUIDE.md) for the build order.
+
+## Status
+
+Working now: sign in (email magic link, Google), onboarding (target band, exam date, test type, feedback language), and a dashboard with an exam countdown and links to the four skills. The skill pages are placeholders.
+
+## Tech stack
+
+Next.js 16 (App Router, Cache Components) · TypeScript (strict) · Tailwind CSS 4 + shadcn/ui · Supabase (Auth, Postgres, Storage) · Zod · Vitest + Playwright · pnpm.
+
+## Run it locally
+
+You need Node.js 20 or newer, pnpm and a free [Supabase](https://supabase.com) project.
+
+1. Install dependencies:
+   ```
+   pnpm install
+   ```
+2. Copy the env file and fill in your Supabase URL and publishable key:
+   ```
+   cp .env.example .env.local
+   ```
+3. Create the database tables in your Supabase project:
+   ```
+   pnpm supabase login
+   pnpm supabase link --project-ref <your-project-ref>
+   pnpm supabase db push --remote
+   ```
+   `--remote` is needed: without it, the Supabase CLI (v3) targets a local Docker database.
+4. In the Supabase dashboard:
+   - **Authentication → URL Configuration:** set Site URL to `http://localhost:3000` and add `http://localhost:3000/auth/callback` to Redirect URLs.
+   - **Authentication → Providers → Google:** turn it on and paste your Google OAuth client ID and secret. In Google Cloud, the authorised redirect URI is `https://<your-project-ref>.supabase.co/auth/v1/callback`.
+5. Start the app:
+   ```
+   pnpm dev
+   ```
+   Open http://localhost:3000.
+
+## Checks
+
+```
+pnpm lint        # ESLint
+pnpm typecheck   # TypeScript
+pnpm test        # unit tests (Vitest)
+pnpm test:e2e    # end-to-end tests (Playwright)
+```
+
+Before the first e2e run, install the browser once: `pnpm exec playwright install chromium`.
+
+The e2e tests start their own dev server on port 3100 with `E2E_MOCK_AUTH=1`, which swaps Supabase for a fake sign-in and an in-memory profile store. They need no Supabase project and can run while `pnpm dev` is running. Mock auth refuses to start in production or on Vercel.
+
+## Project layout
+
+```
+app/                 routes: landing, login, auth callback, onboarding, dashboard, skill pages
+components/          UI components (components/ui is shadcn/ui)
+lib/auth/            current user, sign-in and sign-out (Supabase or e2e mock)
+lib/db/              Supabase client and queries
+lib/profile/         profile validation (Zod)
+lib/i18n/            English and Bangla UI text
+supabase/migrations/ SQL migrations (never edit the database by hand)
+tests/unit/          Vitest tests
+tests/e2e/           Playwright tests
+```
+
+## Privacy
+
+Your profile is stored in Supabase and protected by row-level security, so only you can read or change it. When AI grading is added, essays and recordings will be sent to Google, Z.ai or OpenRouter for grading, and free tiers may use that data for training.
