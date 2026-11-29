@@ -1,0 +1,66 @@
+import { z } from "zod";
+import type { ContentSkill } from "@/lib/content/schema";
+import type { ScoreResult } from "@/lib/scoring/types";
+
+export const ATTEMPT_MODES = ["practice", "exam", "custom"] as const;
+export type AttemptMode = (typeof ATTEMPT_MODES)[number];
+
+/** Answers sent from the browser: question number -> text or chosen letters, or task -> essay. */
+export const answersSchema = z
+  .record(
+    z.string().regex(/^(?:[1-9]|[1-3]\d|40|task[12])$/),
+    z.union([z.string().max(20_000), z.array(z.string().max(10)).max(10)]),
+  )
+  .refine((value) => Object.keys(value).length <= 42, "Too many answers");
+
+export type AttemptAnswers = z.infer<typeof answersSchema>;
+
+const highlightRange = z.tuple([z.number().int().min(0), z.number().int().min(0)]);
+
+/** UI state worth keeping across reloads. */
+export const attemptStateSchema = z.object({
+  flags: z.array(z.number().int().min(1).max(40)).max(40).optional(),
+  /** Highlights per "passage:paragraph" key, as [start, end) character ranges. */
+  highlights: z.record(z.string().regex(/^\d+:\d+$/), z.array(highlightRange).max(200)).optional(),
+  notes: z.string().max(5_000).optional(),
+});
+
+export type AttemptState = z.infer<typeof attemptStateSchema>;
+
+export type StoredResult = Omit<ScoreResult, "rawScore" | "totalQuestions" | "band">;
+
+export type Attempt = {
+  id: string;
+  userId: string;
+  skill: ContentSkill;
+  testId: string | null;
+  mode: AttemptMode;
+  timed: boolean;
+  durationMin: number | null;
+  startedAt: string;
+  submittedAt: string | null;
+  answers: AttemptAnswers;
+  state: AttemptState;
+  rawScore: number | null;
+  totalQuestions: number | null;
+  band: number | null;
+  timeSpentSec: number | null;
+  result: StoredResult | null;
+};
+
+export type NewAttempt = {
+  skill: ContentSkill;
+  testId: string | null;
+  mode: AttemptMode;
+  timed: boolean;
+  durationMin: number | null;
+};
+
+export type AttemptFinal = {
+  answers: AttemptAnswers;
+  state?: AttemptState;
+  rawScore: number | null;
+  totalQuestions: number | null;
+  band: number | null;
+  result: StoredResult | null;
+};

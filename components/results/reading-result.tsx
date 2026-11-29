@@ -1,0 +1,203 @@
+import { CheckIcon, XIcon } from "lucide-react";
+import Link from "next/link";
+import { Badge } from "@/components/ui/badge";
+import { buttonVariants } from "@/components/ui/button";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import type { Attempt } from "@/lib/attempts/types";
+import type { PublicReadingTest } from "@/lib/content/public";
+import type { QuestionGroupType } from "@/lib/content/schema";
+import { minutesAndSeconds } from "@/lib/dates/format-duration";
+import type { Dictionary } from "@/lib/i18n";
+import { format } from "@/lib/i18n";
+import type { BreakdownRow, QuestionResult } from "@/lib/scoring/types";
+
+type Props = {
+  t: Dictionary;
+  attempt: Attempt;
+  test: PublicReadingTest | null;
+};
+
+const FOCUS_BELOW = 0.6;
+
+/** Band, score and the three result tabs for a Reading attempt. */
+export function ReadingResult({ t, attempt, test }: Props) {
+  const r = t.results;
+  const questions = attempt.result?.questions ?? [];
+  const raw = attempt.rawScore ?? 0;
+  const total = attempt.totalQuestions ?? questions.length;
+  const accuracy = total > 0 ? Math.round((raw / total) * 100) : 0;
+  const time = minutesAndSeconds(attempt.timeSpentSec ?? 0);
+  const questionText = new Map(
+    test?.passages.flatMap((p) => p.groups.flatMap((g) => g.questions.map((q) => [q.number, q.text] as const))) ?? [],
+  );
+  const modeLabel = attempt.mode === "exam" ? r.exam : attempt.mode === "custom" ? r.custom : r.practice;
+  const typeLabel = (type: string) => t.questionTypes[type as QuestionGroupType] ?? type;
+  const partLabel = (key: string) => format(t.test.passage, { n: key });
+
+  return (
+    <>
+      <header className="flex flex-col gap-2">
+        <p className="text-sm font-medium text-muted-foreground">{t.skills.reading.name}</p>
+        <h1 className="text-2xl font-bold tracking-tight">{test?.title ?? r.title}</h1>
+      </header>
+
+      <section aria-label={r.title} className="grid grid-cols-2 gap-3 sm:grid-cols-4">
+        <Stat label={r.band} value={attempt.band?.toFixed(1) ?? "–"} big testId="result-band" />
+        <Stat label={r.score} value={`${raw}/${total}`} testId="result-score" />
+        <Stat label={r.accuracy} value={`${accuracy}%`} />
+        <Stat label={r.time} value={format(r.minutesSeconds, time)} />
+      </section>
+      <p className="text-sm text-muted-foreground">
+        {r.mode}: {modeLabel}. {t.common.estimateNote}
+        {total < 40 && <> {format(r.scaledNote, { n: total })}</>}
+      </p>
+
+      <Tabs defaultValue="breakdown" className="gap-4">
+        <TabsList className="w-full overflow-x-auto">
+          <TabsTrigger value="breakdown">{r.breakdown}</TabsTrigger>
+          <TabsTrigger value="sheet">{r.answerSheet}</TabsTrigger>
+          <TabsTrigger value="review">{r.review}</TabsTrigger>
+        </TabsList>
+
+        <TabsContent value="breakdown" className="flex flex-col gap-6">
+          <BreakdownTable t={t} caption={r.byPassage} rows={attempt.result?.byPart ?? []} label={partLabel} />
+          <BreakdownTable t={t} caption={r.byType} rows={attempt.result?.byType ?? []} label={typeLabel} />
+          <p className="text-sm text-muted-foreground">{r.focusHint}</p>
+        </TabsContent>
+
+        <TabsContent value="sheet">
+          <div className="overflow-x-auto">
+            <table className="w-full text-left text-sm">
+              <caption className="sr-only">{r.answerSheet}</caption>
+              <thead>
+                <tr className="border-b">
+                  <th scope="col" className="py-2 pr-2">#</th>
+                  <th scope="col" className="py-2 pr-2">{r.yourAnswer}</th>
+                  <th scope="col" className="py-2 pr-2">{r.correctAnswer}</th>
+                  <th scope="col" className="py-2"><span className="sr-only">{r.correct}</span></th>
+                </tr>
+              </thead>
+              <tbody>
+                {questions.map((q) => (
+                  <tr key={q.number} className="border-b last:border-b-0">
+                    <th scope="row" className="py-2 pr-2 tabular-nums">{q.number}</th>
+                    <td className="py-2 pr-2">{answerText(q.userAnswer) ?? <span className="text-muted-foreground">{r.noAnswer}</span>}</td>
+                    <td className="py-2 pr-2">{q.correctAnswers.join(" / ")}</td>
+                    <td className="py-2"><Mark t={t} correct={q.correct} /></td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </TabsContent>
+
+        <TabsContent value="review">
+          <ol className="flex flex-col gap-4">
+            {questions.map((q) => (
+              <ReviewItem key={q.number} t={t} q={q} text={questionText.get(q.number)} typeLabel={typeLabel(q.type)} />
+            ))}
+          </ol>
+        </TabsContent>
+      </Tabs>
+
+      <div className="flex flex-wrap gap-3">
+        <Link href="/reading" className={buttonVariants()}>
+          {r.tryAnother}
+        </Link>
+        <Link href="/dashboard" className={buttonVariants({ variant: "outline" })}>
+          {t.common.backToDashboard}
+        </Link>
+      </div>
+    </>
+  );
+}
+
+function answerText(value: QuestionResult["userAnswer"]): string | null {
+  if (value === null) return null;
+  return Array.isArray(value) ? value.join(", ") : value;
+}
+
+function Stat({ label, value, big, testId }: { label: string; value: string; big?: boolean; testId?: string }) {
+  return (
+    <div className="flex flex-col gap-1 rounded-xl border p-3">
+      <span className="text-xs text-muted-foreground">{label}</span>
+      <span className={big ? "text-3xl font-bold" : "text-xl font-semibold"} data-testid={testId}>
+        {value}
+      </span>
+    </div>
+  );
+}
+
+function Mark({ t, correct }: { t: Dictionary; correct: boolean }) {
+  return correct ? (
+    <span className="inline-flex items-center gap-1 text-green-700 dark:text-green-400">
+      <CheckIcon aria-hidden className="size-4" />
+      <span className="sr-only">{t.results.correct}</span>
+    </span>
+  ) : (
+    <span className="inline-flex items-center gap-1 text-destructive">
+      <XIcon aria-hidden className="size-4" />
+      <span className="sr-only">{t.results.incorrect}</span>
+    </span>
+  );
+}
+
+function BreakdownTable({
+  t,
+  caption,
+  rows,
+  label,
+}: {
+  t: Dictionary;
+  caption: string;
+  rows: BreakdownRow[];
+  label: (key: string) => string;
+}) {
+  return (
+    <table className="w-full text-left text-sm">
+      <caption className="mb-2 text-left text-base font-semibold">{caption}</caption>
+      <tbody>
+        {rows.map((row) => {
+          const share = row.total > 0 ? row.correct / row.total : 0;
+          return (
+            <tr key={row.key} className="border-b last:border-b-0">
+              <th scope="row" className="py-2 pr-2 font-normal">
+                {label(row.key)}
+              </th>
+              <td className="py-2 pr-2 text-right tabular-nums">
+                {row.correct}/{row.total}
+              </td>
+              <td className="w-20 py-2 text-right">
+                {share < FOCUS_BELOW && <Badge variant="destructive">{t.results.focus}</Badge>}
+              </td>
+            </tr>
+          );
+        })}
+      </tbody>
+    </table>
+  );
+}
+
+function ReviewItem({ t, q, text, typeLabel }: { t: Dictionary; q: QuestionResult; text?: string; typeLabel: string }) {
+  const r = t.results;
+  return (
+    <li className="flex flex-col gap-1 rounded-lg border p-3">
+      <div className="flex items-center gap-2">
+        <span className="font-semibold tabular-nums">
+          {r.question} {q.number}
+        </span>
+        <Badge variant="outline">{typeLabel}</Badge>
+        <span className="ml-auto">
+          <Mark t={t} correct={q.correct} />
+        </span>
+      </div>
+      {text && <p>{text}</p>}
+      <p className="text-sm">
+        {r.yourAnswer}: <strong>{answerText(q.userAnswer) ?? r.noAnswer}</strong>
+      </p>
+      <p className="text-sm">
+        {r.correctAnswer}: <strong>{q.correctAnswers.join(" / ")}</strong>
+      </p>
+    </li>
+  );
+}

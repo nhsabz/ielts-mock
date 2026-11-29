@@ -10,7 +10,7 @@ See [SPEC.md](SPEC.md) for the full feature plan and [BUILD_GUIDE.md](BUILD_GUID
 
 ## Status
 
-Working now: sign in (email magic link, Google), onboarding (target band, exam date, test type, feedback language), a dashboard, and the content system (test format, database tables, import script and 2 original sample tests per skill). The skill pages are placeholders.
+Working now: sign in (email magic link, Google), onboarding (target band, exam date, test type, feedback language), a dashboard, the content system (test format, database tables, import script and 2 original sample tests per skill), and Reading practice: a test library with filters, Practice and Exam modes, a computer-style test screen (timer, autosave, highlighting, notes, word meanings, question navigator) and a result page with a band estimate, breakdown and answer review. Scores are worked out on the server. Listening, Writing and Speaking pages are placeholders.
 
 ## Tech stack
 
@@ -38,7 +38,7 @@ You need Node.js 22.18 or newer (the import script uses Node's built-in TypeScri
 4. In the Supabase dashboard:
    - **Authentication → URL Configuration:** set Site URL to `http://localhost:3000` and add `http://localhost:3000/auth/callback` to Redirect URLs.
    - **Authentication → Providers → Google:** turn it on and paste your Google OAuth client ID and secret. In Google Cloud, the authorised redirect URI is `https://<your-project-ref>.supabase.co/auth/v1/callback`.
-5. Add test content (format: [CONTENT_FORMAT.md](CONTENT_FORMAT.md)). Put `SUPABASE_SERVICE_ROLE_KEY` in `.env.local`, then import the samples and your own tests from `content-private/`:
+5. Add test content (format: [CONTENT_FORMAT.md](CONTENT_FORMAT.md)). Put `SUPABASE_SERVICE_ROLE_KEY` in `.env.local` (the app also needs it at runtime: answer keys are only readable with it, so Reading tests are marked on the server), then import the samples and your own tests from `content-private/`:
    ```
    pnpm import-content --dir content/samples
    pnpm import-content
@@ -60,7 +60,7 @@ pnpm test:e2e    # end-to-end tests (Playwright)
 
 Before the first e2e run, install the browser once: `pnpm exec playwright install chromium`.
 
-The e2e tests start their own dev server on port 3100 with `E2E_MOCK_AUTH=1`, which swaps Supabase for a fake sign-in and an in-memory profile store. They need no Supabase project and can run while `pnpm dev` is running. Mock auth refuses to start in production or on Vercel.
+The e2e tests start their own dev server on port 3100 with `E2E_MOCK_AUTH=1`, which swaps Supabase for a fake sign-in and in-memory stores, and serves tests straight from `content/samples/`. They need no Supabase project and can run while `pnpm dev` is running. Mock auth refuses to start in production or on Vercel.
 
 ## Project layout
 
@@ -72,6 +72,9 @@ lib/db/              Supabase client and queries
 lib/profile/         profile validation (Zod)
 lib/i18n/            English and Bangla UI text
 lib/content/         test content schemas (Zod) and import logic
+lib/scoring/         answer checking and raw score -> band (approximate tables)
+lib/attempts/        attempt types and progress status
+lib/reading/         Reading screen helpers (highlights, gaps, answers)
 content/samples/     2 original sample tests per skill (committed)
 content-private/     your question bank (git-ignored)
 scripts/             import-content.ts
@@ -82,4 +85,4 @@ tests/e2e/           Playwright tests
 
 ## Privacy
 
-Your profile is stored in Supabase and protected by row-level security, so only you can read or change it. When AI grading is added, essays and recordings will be sent to Google, Z.ai or OpenRouter for grading, and free tiers may use that data for training.
+Your profile and test attempts are stored in Supabase and protected by row-level security, so only you can read them. In Practice mode, a word you look up is sent on its own to the free dictionaryapi.dev service. When AI grading is added, essays and recordings will be sent to Google, Z.ai or OpenRouter for grading, and free tiers may use that data for training.
