@@ -1,12 +1,13 @@
 import path from "node:path";
 import { contentTestSchema, mediaPathsOf, type ContentQuestionGroup, type ContentTest } from "./schema.ts";
+import { CONTENT_BUCKET, storagePathFor } from "./storage-paths.ts";
+
+export { CONTENT_BUCKET, storagePathFor };
 
 /**
  * Core of scripts/import-content.ts, kept free of Next.js and env access so it
  * can be unit-tested with a fake Supabase client.
  */
-
-export const CONTENT_BUCKET = "content";
 
 /** The small part of the Supabase client the import needs. */
 export type ImportClient = {
@@ -67,11 +68,6 @@ export type ImportPayload = {
   };
   parts: PartPayload[];
 };
-
-/** Storage object path for a media file: "<test id>/<relative path>". */
-export function storagePathFor(testId: string, relativePath: string): string {
-  return `${testId}/${relativePath.replace(/^\.\//, "")}`;
-}
 
 const EMPTY_PART = {
   title: null,

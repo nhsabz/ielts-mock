@@ -2,9 +2,13 @@ import type { Metadata } from "next";
 import { notFound, redirect } from "next/navigation";
 import { Suspense } from "react";
 import { ReadingResult } from "@/components/results/reading-result";
+import { WritingResult } from "@/components/results/writing-result";
 import { requireUser } from "@/lib/auth/require-user";
 import { getOwnAttempt } from "@/lib/db/attempts";
-import { getReadingTest } from "@/lib/db/content";
+import { getReadingTest, getWritingTest } from "@/lib/db/content";
+import { imageUrlFor } from "@/lib/db/uploads";
+import { listWritingSubmissions } from "@/lib/db/writing";
+import { format } from "@/lib/i18n";
 
 export const metadata: Metadata = { title: "Your result" };
 
@@ -24,12 +28,26 @@ async function Result({ params }: Pick<PageProps<"/results/[attemptId]">, "param
   const attempt = await getOwnAttempt(user, attemptId);
   if (!attempt) notFound();
   if (!attempt.submittedAt) {
-    redirect(attempt.testId ? `/${attempt.skill}/${attempt.testId}/test?attempt=${attempt.id}` : `/${attempt.skill}`);
+    redirect(testScreenUrl(attempt));
   }
 
   if (attempt.skill === "reading") {
     const test = attempt.testId ? await getReadingTest(attempt.testId) : null;
     return <ReadingResult t={t} attempt={attempt} test={test} />;
   }
+  if (attempt.skill === "writing") {
+    const [test, submissions] = await Promise.all([
+      attempt.testId ? getWritingTest(attempt.testId) : null,
+      listWritingSubmissions(user, attempt.id),
+    ]);
+    const withImages = await Promise.all(submissions.map(async (s) => ({ ...s, imageUrl: await imageUrlFor(s.imagePath) })));
+    const title = test?.title ?? format(t.writing.customTitle, { n: submissions[0]?.taskNo ?? 1 });
+    return <WritingResult t={t} attempt={attempt} title={title} submissions={withImages} />;
+  }
   notFound();
+}
+
+function testScreenUrl(attempt: { id: string; skill: string; testId: string | null; mode: string }): string {
+  if (attempt.skill === "writing" && attempt.mode === "custom") return `/writing/custom/${attempt.id}`;
+  return attempt.testId ? `/${attempt.skill}/${attempt.testId}/test?attempt=${attempt.id}` : `/${attempt.skill}`;
 }

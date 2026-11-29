@@ -23,6 +23,15 @@ export const attemptStateSchema = z.object({
   /** Highlights per "passage:paragraph" key, as [start, end) character ranges. */
   highlights: z.record(z.string().regex(/^\d+:\d+$/), z.array(highlightRange).max(200)).optional(),
   notes: z.string().max(5_000).optional(),
+  /** The student's own question, for Writing "custom question" attempts. */
+  custom: z
+    .object({
+      taskNo: z.union([z.literal(1), z.literal(2)]),
+      prompt: z.string().min(1).max(5_000),
+      /** "user-uploads/<user id>/<attempt id>/task1.<ext>" */
+      imagePath: z.string().max(500).optional(),
+    })
+    .optional(),
 });
 
 export type AttemptState = z.infer<typeof attemptStateSchema>;

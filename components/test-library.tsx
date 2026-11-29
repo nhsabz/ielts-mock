@@ -62,6 +62,13 @@ export async function TestLibrary({ skill, searchParams }: Props) {
         <p className="text-muted-foreground">{t.library.intro}</p>
       </header>
 
+      {skill === "writing" && (
+        <Link href="/writing/custom" className="flex flex-col gap-1 rounded-xl border border-primary/40 bg-primary/5 p-4 hover:bg-primary/10">
+          <span className="font-semibold">{t.writing.customLink}</span>
+          <span className="text-sm text-muted-foreground">{t.writing.customLinkHint}</span>
+        </Link>
+      )}
+
       <form method="get" aria-label={t.library.filters} className="grid gap-4 rounded-xl border p-4 sm:grid-cols-4 sm:items-end">
         <FilterSelect id="filter-type" name="type" label={t.library.testType} value={filters.type} allLabel={t.library.all}
           options={TEST_TYPES.map((v) => [v, typeLabel[v]])} />

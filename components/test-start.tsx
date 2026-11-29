@@ -59,7 +59,7 @@ export async function TestStart({ skill, params }: Props) {
         </p>
       )}
 
-      <ModeChooser t={t.start} skill={skill} testId={test.id} durationMin={test.durationMin} action={startAttempt} />
+      <ModeChooser t={t.start} writingT={skill === "writing" ? t.writing : undefined} skill={skill} testId={test.id} durationMin={test.durationMin} action={startAttempt} />
     </>
   );
 }

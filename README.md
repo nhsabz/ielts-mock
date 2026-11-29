@@ -10,7 +10,7 @@ See [SPEC.md](SPEC.md) for the full feature plan and [BUILD_GUIDE.md](BUILD_GUID
 
 ## Status
 
-Working now: sign in (email magic link, Google), onboarding (target band, exam date, test type, feedback language), a dashboard, the content system (test format, database tables, import script and 2 original sample tests per skill), and Reading practice: a test library with filters, Practice and Exam modes, a computer-style test screen (timer, autosave, highlighting, notes, word meanings, question navigator) and a result page with a band estimate, breakdown and answer review. Scores are worked out on the server. Listening, Writing and Speaking pages are placeholders.
+Working now: sign in (email magic link, Google), onboarding (target band, exam date, test type, feedback language), a dashboard, the content system (test format, database tables, import script and 2 original sample tests per skill), and Reading practice: a test library with filters, Practice and Exam modes, a computer-style test screen (timer, autosave, highlighting, notes, word meanings, question navigator) and a result page with a band estimate, breakdown and answer review. Scores are worked out on the server. Writing practice: a test library, Timed (60 minutes, auto-submit) or Untimed, a test screen with the prompt and chart beside the answer, a live word count, autosave, and a "custom question" mode where you paste your own Task 1 or Task 2 question (and upload a chart). Essays are saved with status "pending"; AI grading comes next. Listening and Speaking pages are placeholders.
 
 ## Tech stack
 
@@ -75,6 +75,7 @@ lib/content/         test content schemas (Zod) and import logic
 lib/scoring/         answer checking and raw score -> band (approximate tables)
 lib/attempts/        attempt types and progress status
 lib/reading/         Reading screen helpers (highlights, gaps, answers)
+lib/writing/         word count and Writing task loading
 content/samples/     2 original sample tests per skill (committed)
 content-private/     your question bank (git-ignored)
 scripts/             import-content.ts
@@ -85,4 +86,4 @@ tests/e2e/           Playwright tests
 
 ## Privacy
 
-Your profile and test attempts are stored in Supabase and protected by row-level security, so only you can read them. In Practice mode, a word you look up is sent on its own to the free dictionaryapi.dev service. When AI grading is added, essays and recordings will be sent to Google, Z.ai or OpenRouter for grading, and free tiers may use that data for training.
+Your profile and test attempts are stored in Supabase and protected by row-level security, so only you can read them. Charts you upload for a custom Writing question go to a private storage folder only you can read. In Practice mode, a word you look up is sent on its own to the free dictionaryapi.dev service. When AI grading is added, essays and recordings will be sent to Google, Z.ai or OpenRouter for grading, and free tiers may use that data for training.

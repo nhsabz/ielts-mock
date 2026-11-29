@@ -15,6 +15,7 @@ import {
   type WordLimit,
   type WritingTestContent,
 } from "./schema";
+import { CONTENT_BUCKET, storagePathFor } from "./storage-paths";
 
 /**
  * Answer-free shapes that are safe to send to the browser. Both the mock
@@ -55,7 +56,13 @@ export type PublicReadingTest = TestSummary & {
   passages: { title: string; text: string; groups: PublicGroup[] }[];
 };
 
-export type PublicWritingTask = { prompt: string; imageUrl?: string; minWords: number };
+export type PublicWritingTask = {
+  prompt: string;
+  imageUrl?: string;
+  /** Storage location as "<bucket>/<path>", kept with the submitted essay. */
+  imagePath?: string;
+  minWords: number;
+};
 
 export type PublicWritingTest = TestSummary & {
   skill: "writing";
@@ -123,6 +130,7 @@ export function toPublicWritingTest(
     task1: {
       prompt: test.task1.prompt,
       imageUrl: test.task1.image ? resolveMedia(test.task1.image) : undefined,
+      imagePath: test.task1.image ? `${CONTENT_BUCKET}/${storagePathFor(test.id, test.task1.image)}` : undefined,
       minWords: test.task1.minWords,
     },
     task2: { prompt: test.task2.prompt, minWords: test.task2.minWords },

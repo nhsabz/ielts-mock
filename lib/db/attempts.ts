@@ -208,3 +208,20 @@ export async function finalizeAttempt(user: AuthUser, attempt: Attempt, final: A
   if (error) throw new Error(`Could not submit attempt: ${error.message}`);
   return Array.isArray(data) && data.length === 1;
 }
+
+/**
+ * Mock-mode stand-in for public.submit_writing_attempt's attempt update.
+ * Returns false unless it is the user's own open attempt.
+ */
+export function closeMockAttempt(user: AuthUser, id: string, skill: Attempt["skill"], answers: AttemptAnswers): boolean {
+  const current = mockAttempts().get(id);
+  if (!current || current.userId !== user.id || current.skill !== skill || current.submittedAt) return false;
+  const now = new Date();
+  mockAttempts().set(id, {
+    ...current,
+    answers,
+    submittedAt: now.toISOString(),
+    timeSpentSec: secondsSince(current.startedAt, now),
+  });
+  return true;
+}

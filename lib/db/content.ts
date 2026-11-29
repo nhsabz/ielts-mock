@@ -161,7 +161,12 @@ export async function getWritingTest(id: string): Promise<PublicWritingTest | nu
   const { row, parts, urlFor } = loaded;
   const task = (n: number, fallbackMin: number) => {
     const part = parts.find((p) => p.part_no === n);
-    return { prompt: part?.prompt ?? "", imageUrl: urlFor(part?.image_path ?? null), minWords: part?.min_words ?? fallbackMin };
+    return {
+      prompt: part?.prompt ?? "",
+      imageUrl: urlFor(part?.image_path ?? null),
+      imagePath: part?.image_path ? `${CONTENT_BUCKET}/${part.image_path}` : undefined,
+      minWords: part?.min_words ?? fallbackMin,
+    };
   };
   return { ...summaryFromRow(row), skill: "writing", task1: task(1, 150), task2: task(2, 250) };
 }
