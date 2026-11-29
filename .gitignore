@@ -1,0 +1,37 @@
+# dependencies
+node_modules/
+.pnpm-store/
+
+# Next.js
+.next/
+out/
+build/
+next-env.d.ts
+*.tsbuildinfo
+
+# env files (.env.example stays committed)
+.env
+.env*.local
+
+# Vercel
+.vercel/
+
+# test reports
+coverage/
+playwright-report/
+test-results/
+blob-report/
+playwright/.cache/
+
+# private question bank
+content-private/
+
+# Supabase CLI local state
+supabase/.temp/
+supabase/.branches/
+
+# logs and OS files
+npm-debug.log*
+pnpm-debug.log*
+.DS_Store
+Thumbs.db
