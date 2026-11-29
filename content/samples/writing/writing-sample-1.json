@@ -1,0 +1,18 @@
+{
+  "id": "writing-sample-1",
+  "skill": "writing",
+  "title": "Sample Writing Test 1: Internet Use and Online Learning",
+  "type": "academic",
+  "difficulty": "medium",
+  "source": "original sample",
+  "durationMin": 60,
+  "task1": {
+    "prompt": "The bar chart below shows the percentage of households with internet access in three countries in 2005, 2015 and 2025.\n\nSummarise the information by selecting and reporting the main features, and make comparisons where relevant.\n\nWrite at least 150 words.",
+    "image": "media/internet-access-chart.svg",
+    "minWords": 150
+  },
+  "task2": {
+    "prompt": "Some people believe that online courses will soon replace traditional classrooms. Others think that face-to-face teaching will always be necessary.\n\nDiscuss both views and give your own opinion.\n\nGive reasons for your answer and include any relevant examples from your own knowledge or experience.\n\nWrite at least 250 words.",
+    "minWords": 250
+  }
+}

@@ -1,0 +1,35 @@
+{
+  "id": "speaking-sample-1",
+  "skill": "speaking",
+  "title": "Sample Speaking Test 1: Home Town and a Useful Skill",
+  "type": "academic",
+  "difficulty": "easy",
+  "source": "original sample",
+  "durationMin": 14,
+  "part1": {
+    "questions": [
+      "Where is your home town?",
+      "What do you like most about it?",
+      "Has it changed much since you were a child?",
+      "Would you like to live there in the future? Why or why not?",
+      "How do people usually travel around your home town?"
+    ]
+  },
+  "part2": {
+    "topic": "Describe a useful skill you learned when you were a teenager.",
+    "bullets": [
+      "what the skill is",
+      "who taught you or how you learned it",
+      "how long it took to learn"
+    ],
+    "finalLine": "and explain why this skill is useful to you."
+  },
+  "part3": {
+    "questions": [
+      "What skills do you think schools should teach that they don't teach now?",
+      "Is it better to learn skills from family members or from professional teachers?",
+      "How has technology changed the way young people learn new skills?",
+      "Do you think practical skills are valued less than academic qualifications?"
+    ]
+  }
+}

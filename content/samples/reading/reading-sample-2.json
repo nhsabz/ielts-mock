@@ -1,0 +1,117 @@
+{
+  "id": "reading-sample-2",
+  "skill": "reading",
+  "title": "Sample Reading Test 2: Work, Libraries and Bicycles",
+  "type": "general",
+  "difficulty": "medium",
+  "source": "original sample",
+  "durationMin": 60,
+  "passages": [
+    {
+      "title": "Riverside Community Library: Services",
+      "text": "A. Membership is free for anyone who lives, works or studies in the district. Bring one document showing your current address to any branch.\n\nB. Members may borrow up to eight books and two DVDs at a time. Books are lent for three weeks and DVDs for one week. Items can be renewed online unless another member has reserved them.\n\nC. The study room on the first floor is open from 8 am to 9 pm on weekdays. Laptops can be borrowed for use inside the building; ask at the information desk.\n\nD. Our free English conversation club meets every Saturday morning. No booking is needed, but places are limited to twenty people.\n\nE. Lost a library card? A replacement costs 50 taka and can be collected the same day.",
+      "groups": [
+        {
+          "type": "matching_information",
+          "instructions": "The text has five sections, A–E. Which section contains the following information? Write the correct letter, A–E.",
+          "options": [
+            { "key": "A", "text": "Section A" },
+            { "key": "B", "text": "Section B" },
+            { "key": "C", "text": "Section C" },
+            { "key": "D", "text": "Section D" },
+            { "key": "E", "text": "Section E" }
+          ],
+          "questions": [
+            { "number": 1, "text": "the charge for a new card", "answers": ["E"] },
+            { "number": 2, "text": "how long you may keep a film", "answers": ["B"] },
+            { "number": 3, "text": "what you need in order to join", "answers": ["A"] }
+          ]
+        },
+        {
+          "type": "short_answer",
+          "instructions": "Answer the questions below. Choose NO MORE THAN TWO WORDS AND/OR A NUMBER from the text for each answer.",
+          "wordLimit": { "maxWords": 2, "allowNumber": true },
+          "questions": [
+            { "number": 4, "text": "On which floor is the study room?", "answers": ["first", "first floor", "1st floor", "1st"] },
+            { "number": 5, "text": "What is the maximum number of people at the conversation club?", "answers": ["20", "twenty"] }
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Starting a New Job: Advice from Three Managers",
+      "text": "Farhana Ahmed, a hotel manager, believes the first week is about listening. 'New staff often try to impress by suggesting changes on day one,' she says. 'I'd rather they spent that time learning why we do things the way we do.'\n\nDavid Okoro runs a software team. He tells new employees to keep a written list of every question they have. 'Nobody minds questions,' he explains, 'but it is easier for everyone if you save them up and ask several at once.'\n\nMeena Roy manages a busy shop. For her, punctuality matters more than anything else in the first month. 'If someone is late in their first weeks, I worry about how reliable they will be later.'\n\nAll three agree that new employees should not be afraid to admit mistakes. Errors are expected, they say; hiding them is what causes real problems.",
+      "groups": [
+        {
+          "type": "matching_features",
+          "instructions": "Look at the following pieces of advice and the list of managers below. Match each piece of advice with the correct manager, A, B or C.",
+          "options": [
+            { "key": "A", "text": "Farhana Ahmed" },
+            { "key": "B", "text": "David Okoro" },
+            { "key": "C", "text": "Meena Roy" }
+          ],
+          "questions": [
+            { "number": 6, "text": "Arrive on time.", "answers": ["C"] },
+            { "number": 7, "text": "Group your questions together.", "answers": ["B"] },
+            { "number": 8, "text": "Understand current methods before proposing new ones.", "answers": ["A"] }
+          ]
+        },
+        {
+          "type": "ynng",
+          "instructions": "Do the following statements agree with the views of the writer? Choose YES if the statement agrees with the views of the writer, NO if the statement contradicts the views of the writer, or NOT GIVEN if it is impossible to say what the writer thinks about this.",
+          "questions": [
+            { "number": 9, "text": "All three managers think new staff should hide small mistakes.", "answers": ["NO"] },
+            { "number": 10, "text": "New employees in software earn more than those in shops.", "answers": ["NOT GIVEN"] }
+          ]
+        }
+      ]
+    },
+    {
+      "title": "The Return of the City Bicycle",
+      "text": "For much of the twentieth century, the bicycle was the most common vehicle on the streets of many Asian cities. As incomes rose, however, millions of people switched to motorbikes and cars, and cycling came to be seen as old-fashioned.\n\nSince about 2010, the trend has started to reverse in some places. City governments have built protected cycle lanes, and bike-sharing schemes allow people to rent a bicycle with a mobile phone and leave it at another station. Supporters argue that cycling reduces traffic jams and air pollution, and that it is cheaper for city budgets than building new roads.\n\nThe process of renting a shared bicycle is simple. Users first download an app and register with a phone number. They then scan a code on the bicycle, which unlocks it. At the end of the journey, they lock the bicycle at any official station, and the fee is calculated automatically according to the time used.\n\nNot every scheme has succeeded. In some cities, too many companies placed bicycles on the streets at once, and thousands of unused bikes blocked pavements before being removed.",
+      "groups": [
+        {
+          "type": "flow_chart_completion",
+          "instructions": "Complete the flow-chart below. Choose ONE WORD ONLY from the passage for each answer.",
+          "wordLimit": { "maxWords": 1, "allowNumber": false },
+          "context": "Download the app → register with a phone [11] → scan the code to [12] the bicycle → ride → lock it at an official [13] → fee is charged by time",
+          "questions": [
+            { "number": 11, "text": "", "answers": ["number"] },
+            { "number": 12, "text": "", "answers": ["unlock"] },
+            { "number": 13, "text": "", "answers": ["station"] }
+          ]
+        },
+        {
+          "type": "mcq_multiple",
+          "instructions": "Choose TWO letters, A–E. Which TWO benefits of cycling do supporters mention?",
+          "choose": 2,
+          "options": [
+            { "key": "A", "text": "less air pollution" },
+            { "key": "B", "text": "better health for riders" },
+            { "key": "C", "text": "lower costs for cities" },
+            { "key": "D", "text": "more jobs in bicycle factories" },
+            { "key": "E", "text": "fewer road accidents" }
+          ],
+          "questions": [
+            { "number": 14, "text": "", "answers": ["A", "C"] },
+            { "number": 15, "text": "", "answers": ["A", "C"] }
+          ]
+        },
+        {
+          "type": "matching_sentence_endings",
+          "instructions": "Complete each sentence with the correct ending, A–D.",
+          "options": [
+            { "key": "A", "text": "because they became more expensive to make." },
+            { "key": "B", "text": "because people could afford other vehicles." },
+            { "key": "C", "text": "because too many bicycles were supplied." },
+            { "key": "D", "text": "because the phone app stopped working." }
+          ],
+          "questions": [
+            { "number": 16, "text": "Cycling declined in the twentieth century", "answers": ["B"] },
+            { "number": 17, "text": "Some bike-sharing schemes failed", "answers": ["C"] }
+          ]
+        }
+      ]
+    }
+  ]
+}

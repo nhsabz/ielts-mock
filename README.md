@@ -10,7 +10,7 @@ See [SPEC.md](SPEC.md) for the full feature plan and [BUILD_GUIDE.md](BUILD_GUID
 
 ## Status
 
-Working now: sign in (email magic link, Google), onboarding (target band, exam date, test type, feedback language), and a dashboard with an exam countdown and links to the four skills. The skill pages are placeholders.
+Working now: sign in (email magic link, Google), onboarding (target band, exam date, test type, feedback language), a dashboard, and the content system (test format, database tables, import script and 2 original sample tests per skill). The skill pages are placeholders.
 
 ## Tech stack
 
@@ -18,7 +18,7 @@ Next.js 16 (App Router, Cache Components) · TypeScript (strict) · Tailwind CSS
 
 ## Run it locally
 
-You need Node.js 20 or newer, pnpm and a free [Supabase](https://supabase.com) project.
+You need Node.js 22.18 or newer (the import script uses Node's built-in TypeScript support), pnpm and a free [Supabase](https://supabase.com) project.
 
 1. Install dependencies:
    ```
@@ -38,7 +38,12 @@ You need Node.js 20 or newer, pnpm and a free [Supabase](https://supabase.com) p
 4. In the Supabase dashboard:
    - **Authentication → URL Configuration:** set Site URL to `http://localhost:3000` and add `http://localhost:3000/auth/callback` to Redirect URLs.
    - **Authentication → Providers → Google:** turn it on and paste your Google OAuth client ID and secret. In Google Cloud, the authorised redirect URI is `https://<your-project-ref>.supabase.co/auth/v1/callback`.
-5. Start the app:
+5. Add test content (format: [CONTENT_FORMAT.md](CONTENT_FORMAT.md)). Put `SUPABASE_SERVICE_ROLE_KEY` in `.env.local`, then import the samples and your own tests from `content-private/`:
+   ```
+   pnpm import-content --dir content/samples
+   pnpm import-content
+   ```
+6. Start the app:
    ```
    pnpm dev
    ```
@@ -66,6 +71,10 @@ lib/auth/            current user, sign-in and sign-out (Supabase or e2e mock)
 lib/db/              Supabase client and queries
 lib/profile/         profile validation (Zod)
 lib/i18n/            English and Bangla UI text
+lib/content/         test content schemas (Zod) and import logic
+content/samples/     2 original sample tests per skill (committed)
+content-private/     your question bank (git-ignored)
+scripts/             import-content.ts
 supabase/migrations/ SQL migrations (never edit the database by hand)
 tests/unit/          Vitest tests
 tests/e2e/           Playwright tests

@@ -1,0 +1,17 @@
+{
+  "id": "writing-sample-2",
+  "skill": "writing",
+  "title": "Sample Writing Test 2: A Noisy Neighbour and Working from Home",
+  "type": "general",
+  "difficulty": "easy",
+  "source": "original sample",
+  "durationMin": 60,
+  "task1": {
+    "prompt": "Your neighbour has recently started playing loud music late at night.\n\nWrite a letter to your neighbour. In your letter:\n• describe the problem\n• explain how it is affecting you\n• suggest a solution\n\nWrite at least 150 words.\n\nYou do NOT need to write any addresses.\n\nBegin your letter as follows:\nDear ............,",
+    "minWords": 150
+  },
+  "task2": {
+    "prompt": "More and more people now work from home for at least part of the week.\n\nWhat are the advantages and disadvantages of this trend?\n\nGive reasons for your answer and include any relevant examples from your own knowledge or experience.\n\nWrite at least 250 words.",
+    "minWords": 250
+  }
+}

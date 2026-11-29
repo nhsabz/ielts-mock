@@ -1,0 +1,33 @@
+{
+  "id": "speaking-sample-2",
+  "skill": "speaking",
+  "title": "Sample Speaking Test 2: Food and a Memorable Journey",
+  "type": "general",
+  "difficulty": "medium",
+  "source": "original sample",
+  "durationMin": 14,
+  "part1": {
+    "questions": [
+      "What kind of food do you enjoy most?",
+      "Do you prefer eating at home or in restaurants?",
+      "Did you eat different food when you were younger?",
+      "Do you like cooking? Why or why not?"
+    ]
+  },
+  "part2": {
+    "topic": "Describe a journey you remember well.",
+    "bullets": [
+      "where you went",
+      "who you travelled with",
+      "what happened during the journey"
+    ],
+    "finalLine": "and explain why you remember this journey so well."
+  },
+  "part3": {
+    "questions": [
+      "Why do some people enjoy long journeys while others dislike them?",
+      "How will public transport change in your country in the next twenty years?",
+      "Should governments spend more on roads or on railways?"
+    ]
+  }
+}

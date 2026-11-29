@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 260" role="img" aria-labelledby="t d">
+  <title id="t">Ground floor plan of the City Museum</title>
+  <desc id="d">The entrance is at the bottom centre. Rooms A and D are on the right and left near the entrance; C is at the back of the hall opposite the entrance; B is in the back left corner.</desc>
+  <rect width="360" height="260" fill="#ffffff"/>
+  <rect x="20" y="20" width="320" height="210" fill="#f9fafb" stroke="#111827" stroke-width="2"/>
+  <rect x="150" y="226" width="60" height="8" fill="#ffffff"/>
+  <text x="180" y="252" font-family="sans-serif" font-size="12" text-anchor="middle" fill="#111827">entrance</text>
+  <rect x="250" y="150" width="90" height="80" fill="#e5e7eb" stroke="#111827"/>
+  <rect x="20" y="150" width="90" height="80" fill="#e5e7eb" stroke="#111827"/>
+  <rect x="150" y="20" width="60" height="50" fill="#e5e7eb" stroke="#111827"/>
+  <rect x="20" y="20" width="90" height="70" fill="#e5e7eb" stroke="#111827"/>
+  <g font-family="sans-serif" font-size="20" font-weight="bold" fill="#111827" text-anchor="middle">
+    <text x="295" y="197">A</text>
+    <text x="65" y="62">B</text>
+    <text x="180" y="52">C</text>
+    <text x="65" y="197">D</text>
+  </g>
+</svg>

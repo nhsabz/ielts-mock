@@ -1,0 +1,104 @@
+{
+  "id": "listening-sample-2",
+  "skill": "listening",
+  "title": "Sample Listening Test 2: Flats, Museums and Sleep",
+  "type": "general",
+  "difficulty": "medium",
+  "source": "original sample",
+  "durationMin": 30,
+  "parts": [
+    {
+      "audio": "media/sample-2-part-1.wav",
+      "transcript": "Agent: We have two flats available. The one on Park Road has two bedrooms and costs six hundred pounds a month. The flat on Mill Street has one bedroom and costs four hundred and fifty. Caller: Does either have a garden? Agent: Only the Mill Street flat. The Park Road flat has a balcony instead.",
+      "groups": [
+        {
+          "type": "table_completion",
+          "instructions": "Complete the table below. Write ONE WORD AND/OR A NUMBER for each answer.",
+          "wordLimit": { "maxWords": 1, "allowNumber": true },
+          "context": "Address | Bedrooms | Rent per month | Outdoor space\nPark Road | 2 | £[1] | [2]\nMill Street | 1 | £450 | [3]",
+          "questions": [
+            { "number": 1, "text": "", "answers": ["600"] },
+            { "number": 2, "text": "", "answers": ["balcony"] },
+            { "number": 3, "text": "", "answers": ["garden"] }
+          ]
+        }
+      ]
+    },
+    {
+      "audio": "media/sample-2-part-2.wav",
+      "transcript": "Welcome to the City Museum. When you come in, the gift shop is on your right. The lift is directly opposite the entrance, at the back of the hall. Please leave large bags in the cloakroom, which is on your left. The museum closes at half past five.",
+      "groups": [
+        {
+          "type": "plan_labelling",
+          "instructions": "Label the plan below. Choose the correct letter, A–D.",
+          "image": "media/museum-plan.svg",
+          "options": [
+            { "key": "A", "text": "A" },
+            { "key": "B", "text": "B" },
+            { "key": "C", "text": "C" },
+            { "key": "D", "text": "D" }
+          ],
+          "questions": [
+            { "number": 4, "text": "Gift shop", "answers": ["A"] },
+            { "number": 5, "text": "Lift", "answers": ["C"] }
+          ]
+        },
+        {
+          "type": "short_answer",
+          "instructions": "Answer the question below. Write NO MORE THAN TWO WORDS AND/OR A NUMBER.",
+          "wordLimit": { "maxWords": 2, "allowNumber": true },
+          "questions": [
+            { "number": 6, "text": "Where should visitors leave large bags?", "answers": ["cloakroom", "the cloakroom", "in the cloakroom"] }
+          ]
+        }
+      ]
+    },
+    {
+      "audio": "media/sample-2-part-3.wav",
+      "transcript": "Student: I'm planning my presentation on sleep research. Should I use slides? Tutor: Yes, but keep them simple, with no more than three points on each. Student: And how long should it be? Tutor: Ten minutes, followed by five minutes of questions.",
+      "groups": [
+        {
+          "type": "mcq_single",
+          "instructions": "Choose the correct letter, A, B or C.",
+          "questions": [
+            {
+              "number": 7,
+              "text": "What does the tutor say about the slides?",
+              "options": [
+                { "key": "A", "text": "They are not necessary." },
+                { "key": "B", "text": "They should be simple." },
+                { "key": "C", "text": "They need many pictures." }
+              ],
+              "answers": ["B"]
+            },
+            {
+              "number": 8,
+              "text": "How long should the presentation itself be?",
+              "options": [
+                { "key": "A", "text": "five minutes" },
+                { "key": "B", "text": "ten minutes" },
+                { "key": "C", "text": "fifteen minutes" }
+              ],
+              "answers": ["B"]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "audio": "media/sample-2-part-4.wav",
+      "transcript": "Adults need between seven and nine hours of sleep each night. During deep sleep, the brain stores new memories. Light from phone screens can delay sleep, because it reduces the hormone melatonin.",
+      "groups": [
+        {
+          "type": "sentence_completion",
+          "instructions": "Complete the sentences below. Write ONE WORD ONLY for each answer.",
+          "wordLimit": { "maxWords": 1, "allowNumber": false },
+          "questions": [
+            { "number": 9, "text": "During deep sleep, the brain stores new ________.", "answers": ["memories"] },
+            { "number": 10, "text": "Screen light reduces a hormone called ________.", "answers": ["melatonin"] }
+          ]
+        }
+      ]
+    }
+  ]
+}
