@@ -1,3 +1,133 @@
+# Overnight report: Prompts 5–6, study materials and mock tests
+
+Branch: `overnight/prompts-5-6` (made from `overnight/prompts-2-4`), pushed to GitHub. Nothing was merged. `.env.local` and `Homework_Solutions_Word_Problems.pptx` were not committed. The materials from the two Telegram zips are **not** in git: they sit in the git-ignored `content-private/` folder.
+
+| Commit | What |
+| --- | --- |
+| `d304e89` Rename the app to OpenMock | your request |
+| `1b4c984` Add AI grading for Writing with a queue and fallback providers | Prompt 5 |
+| `efcb0c6` Show Writing sample answers after submitting | mock tests |
+| `136ab7f` Add a Study section with bilingual lessons | study materials |
+| `0cc542f` Add reports page and progress dashboard | Prompt 6 |
+| (this file) Update overnight report | — |
+
+Final state: `pnpm lint`, `pnpm typecheck`, `pnpm test` (142 unit tests), `pnpm test:e2e` (17 passed, 1 skipped, desktop and 360 px phone) and `pnpm build` all pass.
+
+## Open the pull requests (I can't: `gh` isn't signed in)
+
+1. https://github.com/nhsabz/ielts-mock/pull/new/overnight/prompts-2-4 (base `main`)
+2. https://github.com/nhsabz/ielts-mock/pull/new/overnight/prompts-5-6 (merge the first one first, or set this one's base to `overnight/prompts-2-4`)
+
+## What was built
+
+### Rename
+The app is called **OpenMock** everywhere (UI in English and Bangla, README, SPEC, `package.json`).
+
+### Prompt 5: AI grading for Writing
+- Submitting an essay saves it and returns at once. A job goes into the `grading_jobs` table and Next.js `after()` starts the worker. A sweep (`/api/cron/grade`, protected by `CRON_SECRET`) retries stuck or failed jobs: Vercel daily (`vercel.json`) and GitHub Actions every 10 minutes (`.github/workflows/grade-sweep.yml`).
+- Providers go through one OpenAI-compatible interface: Gemini → Z.ai GLM-4.7-Flash → OpenRouter `:free`. On 429, 5xx or timeout it moves to the next one, and it logs which provider graded each essay.
+- Every reply is checked with Zod. Invalid JSON is retried once; after that the student sees a clear message and a "Try again" button.
+- The prompt is built from the public band descriptors and makes the model quote the essay before each criterion band.
+- Result page: Writing band (Task 2 counts double), band per criterion with evidence, the essay with clickable corrections, and the top 3 fixes in English and Bangla.
+- Essays under 20 words get band 0 without calling the AI.
+- Daily limit per student (`GRADING_DAILY_LIMIT`, default 10) so the free keys last. Essays over the limit wait and are queued by the sweep the next day.
+- **Your own key** in Settings: stored encrypted (AES-256-GCM with `API_KEY_ENCRYPTION_SECRET`), never logged, and only its last 4 characters are shown. It is tried before the shared providers.
+
+### Mock tests from `mockIelts.zip`
+- The **Writing** parts of all 15 mocks are converted into `content-private/writing/bd-mock-01..15-writing.json` with their chart images. Each has `source: "mockIelts.zip (Telegram study group), Mock N, Writing"`. `pnpm import-content --dry-run` says all 15 are valid.
+- The sample answers from the zip are kept as `modelAnswer`. After a student submits, the result page shows "Sample answer" under each task (never before). This needed a new column, `test_parts.model_answer`, which students can't read directly.
+
+### Study section from the study-materials zip
+- `/study`: 27 lessons (Listening 3, Reading 8, Writing 11, Speaking 5). Each has key points, steps, an example, useful phrases and common mistakes, in English and Bangla, with an English / বাংলা / Both switch that the device remembers.
+- I wrote the lessons myself, using the handouts only as a guide to what Bangladeshi students are taught, so the public repo has no copied text.
+- The 31 original PDF handouts are in `content-private/study/`. `pnpm import-study` uploads them to a private `study` bucket. Signed-in students see "Handout 1, 2…" links (short-lived signed URLs) on the matching lesson.
+- Weak question types on a Reading result now link to the matching lesson.
+
+### Prompt 6: reports and dashboard
+- Dashboard: latest band per skill, an overall estimate with a bar towards your target, practice minutes for the last 7 days (bar chart), the last 5 results, and weak Reading/Listening question types from the last 90 days (below 60% correct, at least 3 questions) with "Practise this" and "Lesson" links.
+- `/reports`: every finished test, with filters for skill and period (all, 7, 30, 90 days), your best band and tests this week. Days and weeks use Bangladesh time; weeks start on Monday.
+- Fixed while testing: on a 360 px phone a long test title made the dashboard wider than the screen.
+
+## Run these in the morning
+
+The auto-mode safety check blocked me from changing your **remote** Supabase database, so I didn't try another way. Please run:
+
+```powershell
+pnpm supabase db push
+```
+
+It applies these migrations, in order:
+- `20261201010000_create_content.sql`
+- `20261201020000_create_attempts.sql`
+- `20261201030000_create_writing.sql`
+- `20261206010000_create_grading.sql`
+- `20261206020000_add_model_answers.sql`
+- `20261206030000_create_study_bucket.sql`
+
+Then add these variables to `.env.local` **and** to Vercel (Project → Settings → Environment Variables). Each is described in `.env.example`:
+- `SUPABASE_SERVICE_ROLE_KEY`: Supabase → Project Settings → API keys (the secret key). Never paste it into chat.
+- `GEMINI_API_KEY`: free at https://aistudio.google.com/apikey
+- `ZAI_API_KEY`: free at https://z.ai
+- `OPENROUTER_API_KEY`: free at https://openrouter.ai/keys
+- `CRON_SECRET`: any long random string.
+- `API_KEY_ENCRYPTION_SECRET`: another long random string. Don't change it later, or saved student keys stop working.
+- `GRADING_DAILY_LIMIT`: optional, default 10.
+
+Make each random string with:
+
+```powershell
+node -e "console.log(require('crypto').randomBytes(32).toString('base64url'))"
+```
+
+In GitHub (repo → Settings → Secrets and variables → Actions) add `SITE_URL` (your Vercel URL) and `CRON_SECRET` (the same value as above), so the 10-minute grading sweep works.
+
+Then import the content:
+
+```powershell
+pnpm import-content --dir content/samples
+```
+
+```powershell
+pnpm import-content
+```
+
+```powershell
+pnpm import-study
+```
+
+## What to test by hand (with real Supabase and real keys)
+
+1. Write a Task 2 essay of 250+ words, submit, and check it is graded within a minute or two. The `grading_jobs` table shows which provider graded it.
+2. Open a `bd-mock-NN` Writing test, submit, and check "Sample answer" appears only after submitting.
+3. Signed in, open a lesson with handouts (for example a Writing Task 1 lesson) and open a PDF.
+4. Finish a Reading test, then check the dashboard and `/reports`.
+5. Add your own Gemini key in Settings and grade an essay with it.
+
+## Not done, and why
+
+- **Reading from the 15 mocks:** not converted. Each has about 40 questions in mixed layouts that need careful checking against the answer keys. Rushing it risks wrong answer keys, which is worse than no test. Good next task.
+- **Listening from the mocks:** the audio is only on Google Drive links inside the PDFs. Downloading it needs your explicit OK, so I didn't. If you want it, put the audio files in `content-private/listening/media/` and I'll convert the questions.
+- **Speaking from the mocks:** they are Part 2 cue cards only. The Speaking format needs Parts 1, 2 and 3, so they don't fit yet. Speaking practice itself isn't built.
+- **Listening and Speaking practice pages** are still placeholders.
+
+## Decisions I made for you
+
+- Writing band = (Task 1 + 2 × Task 2) / 3, rounded the official way.
+- 10 graded essays per student per day by default, because the free tiers are small. This also applies to students using their own key; raise it with `GRADING_DAILY_LIMIT` if you like.
+- Lessons are original writing in both languages; the PDFs stay private and only signed-in students can open them.
+- "Weak" means below 60% correct with at least 3 questions, the same rule as the "Focus" tag on the result page.
+- Overall estimate = average of the latest band in each skill done so far, so it says "based on N of 4 skills".
+- Bangladesh time (UTC+6) for "today" and "this week".
+
+## Things worth knowing about the mock tests
+
+- **Copyright:** the zips came from a Telegram study group and probably include material from published IELTS books. That's why it all stays in `content-private/` and private storage, never in git. Before opening the site to the public, consider whether you have the right to show these tests. To remove one, delete its file and its row in `tests`.
+- Mock 10's Task 2 question is the same as Mock 6's.
+- Mock 12's sample Task 2 answer is for a different question, so I left it out.
+- Mock 4's sample Task 2 answer stops halfway, so I left it out.
+
+---
+
 # Overnight report: Prompts 2–4
 
 Branch: `overnight/prompts-2-4` (made from `main`). Nothing was pushed, nothing touched your Supabase project, and `.env.local` and `Homework_Solutions_Word_Problems.pptx` were not committed.
