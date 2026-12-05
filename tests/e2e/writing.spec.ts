@@ -66,7 +66,23 @@ test("student writes both tasks, autosave keeps them, and submits", async ({ pag
   await expect(page.getByTestId("task1-words")).toHaveText("10 words");
   await expect(page.getByTestId("task2-words")).toHaveText("260 words");
   await expect(page.getByText("Below the 150-word minimum", { exact: true })).toBeVisible();
-  await expect(page.getByText("Status: Waiting for grading")).toHaveCount(2);
+  await expect(page.getByTestId("task1-status")).toHaveText("Too short to grade");
+
+  // The mock grader runs after the response; the page refreshes itself until the grade is in.
+  await expect(page.getByTestId("task2-band")).toHaveText("6.5", { timeout: 30_000 });
+  await expect(page.getByTestId("task2-status")).toHaveText("Graded");
+  // Task 1 (too short) counts as 0, Task 2 counts double: (0 + 2 × 6.5) / 3 = 4.33 → 4.5.
+  await expect(page.getByTestId("writing-band")).toHaveText("4.5");
+  await expect(page.getByRole("heading", { name: "Top 3 things to fix" })).toBeVisible();
+  await expect(page.getByText("পরীক্ষামূলক ব্যাখ্যা 1।")).toBeVisible();
+  await expect(page.getByText("Task Response", { exact: true })).toBeVisible();
+
+  const essay = page.getByTestId("task2-annotated");
+  await essay.getByRole("button", { name: "word1 word2 word3" }).click();
+  const detail = page.getByTestId("task2-error-detail");
+  await expect(detail.getByText("word1 word2 word3 (corrected)")).toBeVisible();
+  await expect(detail.getByText("Test-mode error.")).toBeVisible();
+  await expect(page.getByText(/Graded by mock \(mock-grader\)/)).toBeVisible();
   expect(await hasHorizontalScroll(page)).toBe(false);
 });
 
@@ -118,4 +134,33 @@ test("student writes about their own Task 1 question with a chart", async ({ pag
   await details.locator("summary").filter({ hasText: "Question" }).click();
   await expect(details.getByText(prompt)).toBeVisible();
   await expect(details.getByRole("img", { name: "Chart or diagram for Task 1" })).toBeVisible();
+
+  // 155 words: the mock grader gives 6, 6, 5.5, 6 → 5.875 → 6.0. Task 1 alone is the Writing band.
+  await expect(page.getByTestId("task1-band")).toHaveText("6.0", { timeout: 30_000 });
+  await expect(page.getByTestId("writing-band")).toHaveText("6.0");
+  await expect(page.getByText("Task Achievement", { exact: true })).toBeVisible();
+});
+
+test("student saves and removes their own AI key", async ({ page }, testInfo) => {
+  await signInNewStudent(page, testInfo, "own-key");
+  await page.getByRole("link", { name: "Settings" }).click();
+  await expect(page).toHaveURL(/\/settings$/);
+  await expect(page.getByTestId("own-key-status")).toHaveText("No key saved. The shared free keys are used.");
+
+  await page.getByLabel("API key").fill("short");
+  await page.getByRole("button", { name: "Save key" }).click();
+  await expect(page.getByText("That key looks too short. Paste the whole key.")).toBeVisible();
+
+  await page.getByLabel("Provider").selectOption("openrouter");
+  await page.getByLabel("API key").fill("sk-or-v1-test-key-not-real-abcd1234");
+  await page.getByRole("button", { name: "Save key" }).click();
+  await expect(page.getByText("Your key is saved.")).toBeVisible();
+  await expect(page.getByTestId("own-key-status")).toHaveText("Saved key: OpenRouter, ending in …1234");
+  // The key itself is never sent back to the page.
+  expect(await page.content()).not.toContain("not-real");
+  expect(await hasHorizontalScroll(page)).toBe(false);
+
+  await page.getByRole("button", { name: "Remove key" }).click();
+  await expect(page.getByText("Your key is removed.")).toBeVisible();
+  await expect(page.getByTestId("own-key-status")).toHaveText("No key saved. The shared free keys are used.");
 });

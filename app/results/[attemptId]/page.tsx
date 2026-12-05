@@ -6,8 +6,10 @@ import { WritingResult } from "@/components/results/writing-result";
 import { requireUser } from "@/lib/auth/require-user";
 import { getOwnAttempt } from "@/lib/db/attempts";
 import { getReadingTest, getWritingTest } from "@/lib/db/content";
+import { listGrading } from "@/lib/db/grading";
 import { imageUrlFor } from "@/lib/db/uploads";
 import { listWritingSubmissions } from "@/lib/db/writing";
+import { dailyEssayLimit } from "@/lib/grading/config";
 import { format } from "@/lib/i18n";
 
 export const metadata: Metadata = { title: "Your result" };
@@ -40,9 +42,21 @@ async function Result({ params }: Pick<PageProps<"/results/[attemptId]">, "param
       attempt.testId ? getWritingTest(attempt.testId) : null,
       listWritingSubmissions(user, attempt.id),
     ]);
-    const withImages = await Promise.all(submissions.map(async (s) => ({ ...s, imageUrl: await imageUrlFor(s.imagePath) })));
+    const [withImages, grading] = await Promise.all([
+      Promise.all(submissions.map(async (s) => ({ ...s, imageUrl: await imageUrlFor(s.imagePath) }))),
+      listGrading(user, submissions.map((s) => s.id)),
+    ]);
     const title = test?.title ?? format(t.writing.customTitle, { n: submissions[0]?.taskNo ?? 1 });
-    return <WritingResult t={t} attempt={attempt} title={title} submissions={withImages} />;
+    return (
+      <WritingResult
+        t={t}
+        attempt={attempt}
+        title={title}
+        submissions={withImages}
+        grading={grading}
+        dailyLimit={dailyEssayLimit()}
+      />
+    );
   }
   notFound();
 }

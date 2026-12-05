@@ -104,3 +104,23 @@ export async function listWritingSubmissions(user: AuthUser, attemptId: string):
       createdAt: r.created_at,
     }));
 }
+
+/** Mock mode only: one essay by id, with the attempt it belongs to. */
+export function mockSubmissionById(id: string): WritingSubmission | null {
+  for (const list of mockSubmissions().values()) {
+    const found = list.find((s) => s.id === id);
+    if (found) return found;
+  }
+  return null;
+}
+
+/** Mock mode only: every essay, for the grading sweep. */
+export function allMockSubmissions(): WritingSubmission[] {
+  return [...mockSubmissions().values()].flat();
+}
+
+/** Mock mode only: stand-in for the worker's status update. */
+export function setMockSubmissionStatus(id: string, status: WritingSubmission["status"]): void {
+  const found = mockSubmissionById(id);
+  if (found) found.status = status;
+}

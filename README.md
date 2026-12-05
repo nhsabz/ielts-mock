@@ -1,4 +1,4 @@
-# IELTS Practice
+# OpenMock
 
 A free, open-source IELTS practice web app for students in Bangladesh and everywhere else. Practise all four skills, get AI band estimates and feedback in English or Bangla, and see what to fix next.
 
@@ -10,7 +10,7 @@ See [SPEC.md](SPEC.md) for the full feature plan and [BUILD_GUIDE.md](BUILD_GUID
 
 ## Status
 
-Working now: sign in (email magic link, Google), onboarding (target band, exam date, test type, feedback language), a dashboard, the content system (test format, database tables, import script and 2 original sample tests per skill), and Reading practice: a test library with filters, Practice and Exam modes, a computer-style test screen (timer, autosave, highlighting, notes, word meanings, question navigator) and a result page with a band estimate, breakdown and answer review. Scores are worked out on the server. Writing practice: a test library, Timed (60 minutes, auto-submit) or Untimed, a test screen with the prompt and chart beside the answer, a live word count, autosave, and a "custom question" mode where you paste your own Task 1 or Task 2 question (and upload a chart). Essays are saved with status "pending"; AI grading comes next. Listening and Speaking pages are placeholders.
+Working now: sign in (email magic link, Google), onboarding (target band, exam date, test type, feedback language), a dashboard, the content system (test format, database tables, import script and 2 original sample tests per skill), and Reading practice: a test library with filters, Practice and Exam modes, a computer-style test screen (timer, autosave, highlighting, notes, word meanings, question navigator) and a result page with a band estimate, breakdown and answer review. Scores are worked out on the server. Writing practice: a test library, Timed (60 minutes, auto-submit) or Untimed, a test screen with the prompt and chart beside the answer, a live word count, autosave, and a "custom question" mode where you paste your own Task 1 or Task 2 question (and upload a chart). AI grading of Writing: essays go into a queue and are graded in the background by free AI models (Gemini, then Z.ai GLM-4.7-Flash, then an OpenRouter free model if one is busy). The result shows the Writing band, a band per criterion with quotes from the essay as evidence, the essay with clickable corrections, and the top 3 fixes in English and Bangla. Students can add their own free API key in Settings. Listening and Speaking pages are placeholders.
 
 ## Tech stack
 
@@ -43,11 +43,20 @@ You need Node.js 22.18 or newer (the import script uses Node's built-in TypeScri
    pnpm import-content --dir content/samples
    pnpm import-content
    ```
-6. Start the app:
+6. Set up AI grading (Writing). In `.env.local`, add at least one free key: `GEMINI_API_KEY` ([Google AI Studio](https://aistudio.google.com/apikey)), `ZAI_API_KEY` ([Z.ai](https://z.ai/manage-apikey/apikey-list)) or `OPENROUTER_API_KEY` ([OpenRouter](https://openrouter.ai/keys)). Gemini is the only one that can read Task 1 chart images. Also set `CRON_SECRET` and `API_KEY_ENCRYPTION_SECRET` to two different long random strings:
+   ```
+   node -e "console.log(require('crypto').randomBytes(32).toString('hex'))"
+   ```
+   Provider order and models live in `lib/grading/config.ts`. Each user can have `GRADING_DAILY_LIMIT` essays graded per day (default 10).
+7. Start the app:
    ```
    pnpm dev
    ```
    Open http://localhost:3000.
+
+### Grading in production
+
+Essays are graded right after submitting (Next.js `after()`), one at a time. A sweep at `/api/cron/grade` retries failed or stuck jobs and queues essays held back by the daily limit. It runs once a day on Vercel Cron (`vercel.json`) and every 10 minutes from GitHub Actions (`.github/workflows/grade-sweep.yml`). For the GitHub one, add two repository secrets: `SITE_URL` (your Vercel URL) and `CRON_SECRET` (the same value as on Vercel). Set every variable from `.env.example` on Vercel too.
 
 ## Checks
 

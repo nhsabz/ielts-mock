@@ -29,6 +29,9 @@ export default defineConfig({
     env: {
       E2E_MOCK_AUTH: "1",
       NEXT_PUBLIC_SITE_URL: baseURL,
+      // Test-only secret so the Settings "own key" flow can encrypt in e2e tests.
+      API_KEY_ENCRYPTION_SECRET: "e2e-only-not-a-real-secret",
+      CRON_SECRET: "e2e-only-cron-secret",
     },
   },
 });

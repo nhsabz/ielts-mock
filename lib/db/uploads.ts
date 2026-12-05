@@ -71,3 +71,9 @@ export async function imageUrlFor(imagePath: string | null | undefined): Promise
   const { data } = await supabase.storage.from(bucket).createSignedUrl(objectPath, SIGNED_URL_SECONDS);
   return data?.signedUrl;
 }
+
+/** Mock mode only: an uploaded file by path, for the grading worker (no user check). */
+export function mockUploadBytes(objectPath: string): { type: string; bytes: Uint8Array } | null {
+  const file = mockUploads().get(objectPath);
+  return file ? { type: file.type, bytes: file.bytes } : null;
+}

@@ -225,3 +225,14 @@ export function closeMockAttempt(user: AuthUser, id: string, skill: Attempt["ski
   });
   return true;
 }
+
+/** Mock mode only: the owner of an attempt, for the grading worker. */
+export function mockAttemptOwner(id: string): string | null {
+  return mockAttempts().get(id)?.userId ?? null;
+}
+
+/** Mock mode only: stand-in for the worker writing the graded Writing band. */
+export function setMockAttemptBand(id: string, band: number | null): void {
+  const current = mockAttempts().get(id);
+  if (current) mockAttempts().set(id, { ...current, band });
+}

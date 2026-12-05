@@ -1,12 +1,14 @@
 "use server";
 
 import { RedirectType, redirect } from "next/navigation";
+import { after } from "next/server";
 import { z } from "zod";
 import { answersSchema } from "@/lib/attempts/types";
 import { requireUser } from "@/lib/auth/require-user";
 import { createAttempt, getOwnAttempt, saveAttemptProgress } from "@/lib/db/attempts";
+import { ensureJobsForAttempt, listGrading, retryGrading, runGradingWorker } from "@/lib/db/grading";
 import { MAX_UPLOAD_BYTES, isUploadType, uploadTaskImage } from "@/lib/db/uploads";
-import { submitWriting } from "@/lib/db/writing";
+import { listWritingSubmissions, submitWriting } from "@/lib/db/writing";
 import { countWords } from "@/lib/writing/word-count";
 import { writingTasksFor } from "@/lib/writing/tasks";
 
@@ -50,7 +52,18 @@ const submitSchema = z.object({ attemptId: z.uuid(), answers: answersSchema });
 
 export type WritingSubmitResult = { ok: false; error: "invalid" | "not_found" | "failed" };
 
-/** Saves the essays as "pending" (graded later) and opens the result page. */
+/** Grades queued essays after the response has been sent, so submitting stays fast. */
+function gradeInBackground(): void {
+  after(async () => {
+    try {
+      await runGradingWorker();
+    } catch (error) {
+      console.error("grading: worker failed", (error as Error).message);
+    }
+  });
+}
+
+/** Saves the essays as "pending", queues them for AI grading and opens the result page. */
 export async function submitWritingAttempt(input: unknown): Promise<WritingSubmitResult> {
   const { user } = await requireUser();
   const parsed = submitSchema.safeParse(input);
@@ -86,5 +99,35 @@ export async function submitWritingAttempt(input: unknown): Promise<WritingSubmi
     const latest = await getOwnAttempt(user, attempt.id);
     if (!latest?.submittedAt) return { ok: false, error: "failed" };
   }
+  try {
+    // The essays are saved either way; the scheduled sweep queues them if this fails.
+    await ensureJobsForAttempt(user, attempt.id);
+    gradeInBackground();
+  } catch (error) {
+    console.error("grading: could not queue essays", (error as Error).message);
+  }
   redirect(`/results/${attempt.id}`, RedirectType.replace);
+}
+
+const retrySchema = z.object({ attemptId: z.uuid() });
+
+export type RetryGradingResult = { ok: boolean };
+
+/** "Retry grading" on the result page: puts failed essays back in the queue. */
+export async function retryWritingGrading(input: unknown): Promise<RetryGradingResult> {
+  const { user } = await requireUser();
+  const parsed = retrySchema.safeParse(input);
+  if (!parsed.success) return { ok: false };
+  const essays = await listWritingSubmissions(user, parsed.data.attemptId);
+  const grading = await listGrading(user, essays.map((e) => e.id));
+  const failed = essays.filter((e) => grading.get(e.id)?.job?.status === "failed").map((e) => e.id);
+  try {
+    // Essays held back by the daily limit or a failed queue step get a job here too.
+    await ensureJobsForAttempt(user, parsed.data.attemptId);
+    await retryGrading(user, failed);
+  } catch {
+    return { ok: false };
+  }
+  gradeInBackground();
+  return { ok: true };
 }

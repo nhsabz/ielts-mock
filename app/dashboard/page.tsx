@@ -1,9 +1,10 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import { redirect } from "next/navigation";
 import { connection } from "next/server";
 import { Suspense } from "react";
 import { SkillCard } from "@/components/skill-card";
-import { Button } from "@/components/ui/button";
+import { Button, buttonVariants } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { getCurrentUser } from "@/lib/auth/session";
 import { daysUntilExam, todayIsoDate } from "@/lib/dates/exam-countdown";
@@ -51,11 +52,16 @@ async function Dashboard() {
         <h1 className="text-2xl font-bold tracking-tight">
           {name ? format(t.dashboard.greeting, { name }) : t.dashboard.greetingNoName}
         </h1>
-        <form action={signOut}>
-          <Button type="submit" variant="ghost">
-            {t.dashboard.signOut}
-          </Button>
-        </form>
+        <div className="flex items-center gap-1">
+          <Link href="/settings" className={buttonVariants({ variant: "ghost" })}>
+            {t.settings.link}
+          </Link>
+          <form action={signOut}>
+            <Button type="submit" variant="ghost">
+              {t.dashboard.signOut}
+            </Button>
+          </form>
+        </div>
       </header>
 
       <section className="grid gap-4 sm:grid-cols-3">
