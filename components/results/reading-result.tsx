@@ -10,6 +10,7 @@ import { minutesAndSeconds } from "@/lib/dates/format-duration";
 import type { Dictionary } from "@/lib/i18n";
 import { format } from "@/lib/i18n";
 import type { BreakdownRow, QuestionResult } from "@/lib/scoring/types";
+import { lessonForQuestionType, type Lesson } from "@/lib/study";
 
 type Props = {
   t: Dictionary;
@@ -61,7 +62,13 @@ export function ReadingResult({ t, attempt, test }: Props) {
 
         <TabsContent value="breakdown" className="flex flex-col gap-6">
           <BreakdownTable t={t} caption={r.byPassage} rows={attempt.result?.byPart ?? []} label={partLabel} />
-          <BreakdownTable t={t} caption={r.byType} rows={attempt.result?.byType ?? []} label={typeLabel} />
+          <BreakdownTable
+            t={t}
+            caption={r.byType}
+            rows={attempt.result?.byType ?? []}
+            label={typeLabel}
+            lessonFor={(key) => lessonForQuestionType("reading", key as QuestionGroupType)}
+          />
           <p className="text-sm text-muted-foreground">{r.focusHint}</p>
         </TabsContent>
 
@@ -147,11 +154,14 @@ function BreakdownTable({
   caption,
   rows,
   label,
+  lessonFor,
 }: {
   t: Dictionary;
   caption: string;
   rows: BreakdownRow[];
   label: (key: string) => string;
+  /** For weak question types, the lesson that teaches them. */
+  lessonFor?: (key: string) => Lesson | null;
 }) {
   return (
     <table className="w-full text-left text-sm">
@@ -163,6 +173,14 @@ function BreakdownTable({
             <tr key={row.key} className="border-b last:border-b-0">
               <th scope="row" className="py-2 pr-2 font-normal">
                 {label(row.key)}
+                {share < FOCUS_BELOW && lessonFor?.(row.key) && (
+                  <Link
+                    href={`/study/${lessonFor(row.key)?.slug}`}
+                    className="mt-0.5 block text-xs font-medium text-primary underline underline-offset-4"
+                  >
+                    {format(t.study.focusLesson, { title: lessonFor(row.key)?.title.en ?? "" })}
+                  </Link>
+                )}
               </th>
               <td className="py-2 pr-2 text-right tabular-nums">
                 {row.correct}/{row.total}

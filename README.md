@@ -10,7 +10,7 @@ See [SPEC.md](SPEC.md) for the full feature plan and [BUILD_GUIDE.md](BUILD_GUID
 
 ## Status
 
-Working now: sign in (email magic link, Google), onboarding (target band, exam date, test type, feedback language), a dashboard, the content system (test format, database tables, import script and 2 original sample tests per skill), and Reading practice: a test library with filters, Practice and Exam modes, a computer-style test screen (timer, autosave, highlighting, notes, word meanings, question navigator) and a result page with a band estimate, breakdown and answer review. Scores are worked out on the server. Writing practice: a test library, Timed (60 minutes, auto-submit) or Untimed, a test screen with the prompt and chart beside the answer, a live word count, autosave, and a "custom question" mode where you paste your own Task 1 or Task 2 question (and upload a chart). AI grading of Writing: essays go into a queue and are graded in the background by free AI models (Gemini, then Z.ai GLM-4.7-Flash, then an OpenRouter free model if one is busy). The result shows the Writing band, a band per criterion with quotes from the essay as evidence, the essay with clickable corrections, and the top 3 fixes in English and Bangla. Students can add their own free API key in Settings. Listening and Speaking pages are placeholders.
+Working now: sign in (email magic link, Google), onboarding (target band, exam date, test type, feedback language), a dashboard, the content system (test format, database tables, import script and 2 original sample tests per skill), and Reading practice: a test library with filters, Practice and Exam modes, a computer-style test screen (timer, autosave, highlighting, notes, word meanings, question navigator) and a result page with a band estimate, breakdown and answer review. Scores are worked out on the server. Writing practice: a test library, Timed (60 minutes, auto-submit) or Untimed, a test screen with the prompt and chart beside the answer, a live word count, autosave, and a "custom question" mode where you paste your own Task 1 or Task 2 question (and upload a chart). AI grading of Writing: essays go into a queue and are graded in the background by free AI models (Gemini, then Z.ai GLM-4.7-Flash, then an OpenRouter free model if one is busy). The result shows the Writing band, a band per criterion with quotes from the essay as evidence, the essay with clickable corrections, and the top 3 fixes in English and Bangla. Students can add their own free API key in Settings. Study: 27 short lessons covering every question type (tips, step-by-step methods, examples, useful phrases and common mistakes) in English and Bangla, open to everyone at `/study`, linked from weak question types on Reading results. Listening and Speaking practice pages are placeholders.
 
 ## Tech stack
 
@@ -42,6 +42,10 @@ You need Node.js 22.18 or newer (the import script uses Node's built-in TypeScri
    ```
    pnpm import-content --dir content/samples
    pnpm import-content
+   ```
+   Optional: if you have the original study handouts (PDFs named as in `lib/study/lessons/`), put them in `content-private/study/` and upload them to the private `study` bucket. Signed-in students then see a link to them on each lesson:
+   ```
+   pnpm import-study
    ```
 6. Set up AI grading (Writing). In `.env.local`, add at least one free key: `GEMINI_API_KEY` ([Google AI Studio](https://aistudio.google.com/apikey)), `ZAI_API_KEY` ([Z.ai](https://z.ai/manage-apikey/apikey-list)) or `OPENROUTER_API_KEY` ([OpenRouter](https://openrouter.ai/keys)). Gemini is the only one that can read Task 1 chart images. Also set `CRON_SECRET` and `API_KEY_ENCRYPTION_SECRET` to two different long random strings:
    ```

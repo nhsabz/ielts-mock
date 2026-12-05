@@ -1,3 +1,4 @@
+import { BookOpen } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { redirect } from "next/navigation";
@@ -89,6 +90,19 @@ async function Dashboard() {
           ))}
         </div>
       </section>
+
+      <Link
+        href="/study"
+        className="group flex items-center gap-4 rounded-2xl border bg-gradient-to-r from-primary/15 to-transparent p-4 outline-none transition-colors hover:border-primary focus-visible:ring-2 focus-visible:ring-ring"
+      >
+        <span aria-hidden="true" className="flex size-11 shrink-0 items-center justify-center rounded-xl bg-primary text-primary-foreground">
+          <BookOpen className="size-5" />
+        </span>
+        <span className="flex flex-col">
+          <span className="font-semibold group-hover:underline">{t.study.dashboardLink}</span>
+          <span className="text-sm text-muted-foreground">{t.study.dashboardHint}</span>
+        </span>
+      </Link>
 
       <p className="text-sm text-muted-foreground">{t.common.estimateNote}</p>
     </>
