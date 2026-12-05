@@ -249,6 +249,8 @@ export const bn: Dictionary = {
     allErrors: "সব চিহ্নিত ভুল",
     closeError: "বন্ধ করুন",
     gradedBy: "{provider} ({model}) দিয়ে grade করা।",
+    modelAnswer: "নমুনা উত্তর",
+    modelAnswerHint: "Test-এর source থেকে নেওয়া। এর structure, paragraph ভাগ আর linking word আপনার লেখার সাথে মিলিয়ে দেখুন। শেখার জন্য ব্যবহার করুন, মুখস্থ করার জন্য নয়।",
     ownKey: "নিজের key",
   },
   settings: {

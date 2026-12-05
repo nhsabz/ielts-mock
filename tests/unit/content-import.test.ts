@@ -40,8 +40,22 @@ function fakeFs(files: Record<string, string>): ImportFs {
 function fakeClient(options: { rpcError?: string; uploadError?: string } = {}) {
   const upload = vi.fn(async () => ({ error: options.uploadError ? { message: options.uploadError } : null }));
   const rpc = vi.fn(async () => ({ error: options.rpcError ? { message: options.rpcError } : null }));
-  const client: ImportClient = { rpc, storage: { from: () => ({ upload }) } };
-  return { client, upload, rpc };
+  const updates: { values: unknown; testId: string; partNo: number }[] = [];
+  const client: ImportClient = {
+    rpc,
+    storage: { from: () => ({ upload }) },
+    from: () => ({
+      update: (values) => ({
+        eq: (_c, testId) => ({
+          eq: async (_d, partNo) => {
+            updates.push({ values, testId, partNo });
+            return { error: null };
+          },
+        }),
+      }),
+    }),
+  };
+  return { client, upload, rpc, updates };
 }
 
 describe("loadContentDir", () => {
@@ -129,6 +143,22 @@ describe("toImportPayload", () => {
       [1, "Describe the chart.", "writing-a/media/chart.png", 150],
       [2, "Discuss both views.", null, 250],
     ]);
+  });
+});
+
+describe("importTest sample answers", () => {
+  it("stores Writing sample answers in their own column, after import_test", async () => {
+    const answer = "A sample answer that is long enough to pass the schema check for model answers.";
+    const fs = fakeFs({
+      [path.join(ROOT, "a.json")]: writingJson({ task2: { prompt: "Discuss both views.", modelAnswer: answer } }),
+      [path.join(ROOT, "media", "chart.png")]: "png",
+    });
+    const { tests } = await loadContentDir(ROOT, fs);
+    const { client, rpc, updates } = fakeClient();
+    await importTest(tests[0], client, fs);
+    expect(rpc).toHaveBeenCalledOnce();
+    expect(JSON.stringify(rpc.mock.calls)).not.toContain(answer);
+    expect(updates).toEqual([{ values: { model_answer: answer }, testId: "writing-a", partNo: 2 }]);
   });
 });
 

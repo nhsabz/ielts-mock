@@ -90,6 +90,8 @@ Example group:
 
 Academic Task 1 needs an `image`. General Training Task 1 is a letter, with no image.
 
+Each task can have an optional `modelAnswer` (a sample answer, 50 to 12,000 characters). It is stored in a column students can't read and is shown on the result page only after they submit.
+
 ## Speaking
 
 ```json

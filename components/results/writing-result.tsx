@@ -22,6 +22,7 @@ type Props = {
   submissions: Submission[];
   grading: Map<string, SubmissionGrading>;
   dailyLimit: number;
+  modelAnswers: Partial<Record<1 | 2, string>>;
 };
 
 type TaskState = "graded" | "queued" | "running" | "failed" | "tooShort" | "limit";
@@ -36,7 +37,7 @@ function stateOf(s: Submission, grading: SubmissionGrading | undefined): TaskSta
 }
 
 /** Submitted essays with their AI grades, or the grading status while they wait. */
-export function WritingResult({ t, attempt, title, submissions, grading, dailyLimit }: Props) {
+export function WritingResult({ t, attempt, title, submissions, grading, dailyLimit, modelAnswers }: Props) {
   const r = t.results;
   const g = t.grading;
   const time = minutesAndSeconds(attempt.timeSpentSec ?? 0);
@@ -159,6 +160,16 @@ export function WritingResult({ t, attempt, title, submissions, grading, dailyLi
                 )}
                 <p className="whitespace-pre-wrap leading-relaxed">{s.essay || <span className="text-muted-foreground">{r.noAnswer}</span>}</p>
               </>
+            )}
+
+            {modelAnswers[s.taskNo] && (
+              <details className="rounded-xl border border-emerald-300/70 bg-emerald-50/50 p-3 dark:border-emerald-800 dark:bg-emerald-950/20">
+                <summary className="cursor-pointer font-medium">{g.modelAnswer}</summary>
+                <p className="mt-2 text-xs text-muted-foreground">{g.modelAnswerHint}</p>
+                <p className="mt-3 whitespace-pre-wrap text-sm leading-relaxed" data-testid={`task${s.taskNo}-model-answer`}>
+                  {modelAnswers[s.taskNo]}
+                </p>
+              </details>
             )}
           </section>
         );

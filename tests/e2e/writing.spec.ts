@@ -30,6 +30,8 @@ test("student writes both tasks, autosave keeps them, and submits", async ({ pag
   await page.getByRole("radio", { name: /Untimed/ }).click();
   await page.getByRole("button", { name: "Start test" }).click();
   await expect(page).toHaveURL(/\/writing\/writing-sample-1\/test\?attempt=/);
+  // Sample answers stay on the server until the essays are submitted.
+  expect(await page.content()).not.toContain("sevenfold");
 
   const questionTab = page.getByRole("tab", { name: "Question" });
   await expect(page.getByRole("button", { name: "Submit", exact: true })).toBeVisible();
@@ -83,6 +85,10 @@ test("student writes both tasks, autosave keeps them, and submits", async ({ pag
   await expect(detail.getByText("word1 word2 word3 (corrected)")).toBeVisible();
   await expect(detail.getByText("Test-mode error.")).toBeVisible();
   await expect(page.getByText(/Graded by mock \(mock-grader\)/)).toBeVisible();
+
+  // The sample answer is shown only now, after submitting.
+  await page.getByText("Sample answer", { exact: true }).click();
+  await expect(page.getByTestId("task1-model-answer")).toContainText("Country B's rate increased sevenfold");
   expect(await hasHorizontalScroll(page)).toBe(false);
 });
 

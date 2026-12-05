@@ -234,3 +234,26 @@ export async function getAnswerKey(testId: string): Promise<AnswerKey | null> {
     groups,
   };
 }
+
+export type ModelAnswers = Partial<Record<1 | 2, string>>;
+
+/**
+ * Sample answers for a Writing test. Users can't read this column, so only
+ * call this for an attempt the user has already submitted.
+ */
+export async function getWritingModelAnswers(testId: string): Promise<ModelAnswers> {
+  if (isMockAuthEnabled()) {
+    const test = getSampleTest(testId);
+    if (test?.skill !== "writing") return {};
+    return { 1: test.task1.modelAnswer, 2: test.task2.modelAnswer };
+  }
+  const admin = createSupabaseAdminClient();
+  const { data, error } = await admin.from("test_parts").select("part_no, model_answer").eq("test_id", testId);
+  if (error) return {};
+  const rows = z.array(z.object({ part_no: z.number(), model_answer: z.string().nullable() })).parse(data);
+  const answers: ModelAnswers = {};
+  for (const row of rows) {
+    if ((row.part_no === 1 || row.part_no === 2) && row.model_answer) answers[row.part_no] = row.model_answer;
+  }
+  return answers;
+}

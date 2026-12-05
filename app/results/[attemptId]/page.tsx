@@ -5,7 +5,7 @@ import { ReadingResult } from "@/components/results/reading-result";
 import { WritingResult } from "@/components/results/writing-result";
 import { requireUser } from "@/lib/auth/require-user";
 import { getOwnAttempt } from "@/lib/db/attempts";
-import { getReadingTest, getWritingTest } from "@/lib/db/content";
+import { getReadingTest, getWritingModelAnswers, getWritingTest } from "@/lib/db/content";
 import { listGrading } from "@/lib/db/grading";
 import { imageUrlFor } from "@/lib/db/uploads";
 import { listWritingSubmissions } from "@/lib/db/writing";
@@ -38,9 +38,11 @@ async function Result({ params }: Pick<PageProps<"/results/[attemptId]">, "param
     return <ReadingResult t={t} attempt={attempt} test={test} />;
   }
   if (attempt.skill === "writing") {
-    const [test, submissions] = await Promise.all([
+    // The attempt is submitted (checked above), so sample answers may be shown.
+    const [test, submissions, modelAnswers] = await Promise.all([
       attempt.testId ? getWritingTest(attempt.testId) : null,
       listWritingSubmissions(user, attempt.id),
+      attempt.testId ? getWritingModelAnswers(attempt.testId) : {},
     ]);
     const [withImages, grading] = await Promise.all([
       Promise.all(submissions.map(async (s) => ({ ...s, imageUrl: await imageUrlFor(s.imagePath) }))),
@@ -55,6 +57,7 @@ async function Result({ params }: Pick<PageProps<"/results/[attemptId]">, "param
         submissions={withImages}
         grading={grading}
         dailyLimit={dailyEssayLimit()}
+        modelAnswers={modelAnswers}
       />
     );
   }

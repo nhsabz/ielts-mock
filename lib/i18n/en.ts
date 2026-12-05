@@ -247,6 +247,8 @@ export const en = {
     allErrors: "All marked errors",
     closeError: "Close",
     gradedBy: "Graded by {provider} ({model}).",
+    modelAnswer: "Sample answer",
+    modelAnswerHint: "From the test source. Compare its structure, paragraphing and linking words with yours. Use it to learn, not to memorise.",
     ownKey: "own key",
   },
   settings: {

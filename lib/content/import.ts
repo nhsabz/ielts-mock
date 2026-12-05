@@ -10,8 +10,15 @@ export { CONTENT_BUCKET, storagePathFor };
  */
 
 /** The small part of the Supabase client the import needs. */
+type Result = PromiseLike<{ error: { message: string } | null }>;
+
 export type ImportClient = {
-  rpc(fn: "import_test", args: { payload: ImportPayload }): PromiseLike<{ error: { message: string } | null }>;
+  rpc(fn: "import_test", args: { payload: ImportPayload }): Result;
+  from(table: "test_parts"): {
+    update(values: { model_answer: string | null }): {
+      eq(column: "test_id", value: string): { eq(column: "part_no", value: number): Result };
+    };
+  };
   storage: {
     from(bucket: string): {
       upload(
@@ -247,5 +254,19 @@ export async function importTest(loaded: LoadedTest, client: ImportClient, fs: I
   const { error } = await client.rpc("import_test", { payload: toImportPayload(test) });
   if (error) {
     throw new Error(`${file}: database import failed: ${error.message}`);
+  }
+
+  // Sample answers go in a column users can't read, so they are written separately.
+  if (test.skill === "writing") {
+    const answers = [test.task1.modelAnswer, test.task2.modelAnswer];
+    for (const [i, answer] of answers.entries()) {
+      if (!answer) continue;
+      const result = await client
+        .from("test_parts")
+        .update({ model_answer: answer })
+        .eq("test_id", test.id)
+        .eq("part_no", i + 1);
+      if (result.error) throw new Error(`${file}: saving the Task ${i + 1} sample answer failed: ${result.error.message}`);
+    }
   }
 }

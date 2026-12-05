@@ -223,15 +223,20 @@ export const listeningTestSchema = z
   })
   .superRefine((test, ctx) => checkNumbering(test.parts, ctx));
 
+/** A sample answer, shown only after the essay is submitted. */
+const modelAnswer = z.string().trim().min(50).max(12000).optional();
+
 const writingTask1 = z.object({
   prompt: z.string().min(1),
   image: mediaPath.optional(),
   minWords: z.number().int().default(150),
+  modelAnswer,
 });
 
 const writingTask2 = z.object({
   prompt: z.string().min(1),
   minWords: z.number().int().default(250),
+  modelAnswer,
 });
 
 export const writingTestSchema = z
