@@ -236,3 +236,23 @@ export function setMockAttemptBand(id: string, band: number | null): void {
   const current = mockAttempts().get(id);
   if (current) mockAttempts().set(id, { ...current, band });
 }
+
+/** The user's submitted attempts in every skill, newest first (for reports and the dashboard). */
+export async function listSubmittedAttempts(user: AuthUser, limit = 1000): Promise<Attempt[]> {
+  if (isMockAuthEnabled()) {
+    return [...mockAttempts().values()]
+      .filter((a) => a.userId === user.id && a.submittedAt)
+      .sort((a, b) => (b.submittedAt ?? "").localeCompare(a.submittedAt ?? ""))
+      .slice(0, limit);
+  }
+  const supabase = await createSupabaseServerClient();
+  const { data, error } = await supabase
+    .from("attempts")
+    .select(ATTEMPT_COLUMNS)
+    .eq("user_id", user.id)
+    .not("submitted_at", "is", null)
+    .order("submitted_at", { ascending: false })
+    .limit(limit);
+  if (error) throw new Error(`Could not load results: ${error.message}`);
+  return z.array(attemptRowSchema).parse(data).map(toAttempt);
+}

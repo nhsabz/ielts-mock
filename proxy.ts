@@ -12,6 +12,7 @@ const SIGNED_IN_ONLY = [
   "/speaking",
   "/results",
   "/settings",
+  "/reports",
 ];
 const SIGNED_OUT_ONLY = ["/login"];
 
