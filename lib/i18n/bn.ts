@@ -12,6 +12,72 @@ export const bn: Dictionary = {
     intro:
       "Reading, Listening, Writing ও Speaking অনুশীলন করুন, সাথে সাথে band score-এর আনুমানিক হিসাব আর কী ঠিক করতে হবে তার স্পষ্ট feedback পান।",
     getStarted: "শুরু করুন",
+    signIn: "Sign in করুন",
+    tryDemo: "নমুনা feedback দেখুন",
+    badges: {
+      free: "সবার জন্য বিনামূল্যে",
+      noAds: "কোনো বিজ্ঞাপন বা tracking নেই",
+      bangla: "ইংরেজি ও বাংলায়",
+      noCard: "কোনো card লাগবে না",
+    },
+    skillsTitle: "চারটি skill-ই অনুশীলন করুন",
+    skillsIntro: "নিজের গতিতে Practice mode, অথবা timer আর computer-based test-এর layout সহ Exam mode।",
+    skillsAll: {
+      reading: "পড়ার সময় passage highlight করুন, প্রশ্ন flag করুন আর শব্দের অর্থ দেখুন।",
+      listening: "পূর্ণ test আর ছোট exercise; Exam mode-এ audio একবারই বাজে।",
+      writing: "Word counter আর AI band feedback সহ Task 1 ও Task 2।",
+      speaking: "Part 1, 2 ও 3 record করুন, fluency, vocabulary, grammar আর pronunciation-এর feedback পান।",
+    },
+    stepsTitle: "যেভাবে কাজ করে",
+    steps: {
+      level: { title: "আপনার level জানুন", text: "প্রতিটি skill-এ শুরুর band জানতে একটি ছোট diagnostic দিন।" },
+      plan: { title: "Plan অনুসরণ করুন", text: "Target band আর exam-এর তারিখ দিন। প্রতিদিন কয়েকটি নির্দিষ্ট task থাকবে।" },
+      fix: { title: "অনুশীলন করুন, ভুল ঠিক করুন", text: "Feedback পড়ুন আর পরের চেষ্টার আগে top 3 fix নিয়ে কাজ করুন।" },
+    },
+    demoTitle: "যে feedback কাজে লাগানো যায়",
+    demoText:
+      "প্রতিটি essay-তে প্রতিটি criterion-এর band, প্রমাণ হিসেবে আপনার essay থেকে উদ্ধৃতি, লেখার মধ্যে চিহ্নিত ভুল, আর ঠিক করার top 3 বিষয় পাবেন, বাংলায় ব্যাখ্যাসহ।",
+    demoCta: "নমুনাটি খুলুন",
+    demoErrorLabel: "চিহ্নিত ভুল",
+    featuresTitle: "আরও যা দরকার",
+    features: {
+      tutor: { title: "AI tutor", text: "Grammar rule, প্রশ্নের ধরন বা কোনো ভুল নিয়ে ইংরেজি বা বাংলায় জিজ্ঞেস করুন।" },
+      vocab: { title: "Vocabulary ও streak", text: "IELTS topic-এর flashcard, আর নিয়মিত থাকতে daily streak।" },
+      lessons: { title: "বিনামূল্যে lesson", text: "প্রতিটি প্রশ্নের ধরনের tips, ইংরেজি ও বাংলায়।" },
+      reports: { title: "Progress report", text: "সময়ের সাথে আপনার band আর কোন ধরনের প্রশ্নে বেশি ভুল হয় তা দেখুন।" },
+    },
+    faqTitle: "প্রশ্ন",
+    faq: {
+      free: {
+        q: "এটা কি সত্যিই বিনামূল্যে?",
+        a: "হ্যাঁ। OpenMock বিনামূল্যে আর open source, কোনো বিজ্ঞাপন, paywall বা tracking নেই। AI grading-এর daily limit থাকায় সবার জন্য এটি বিনামূল্যে রাখা যায়।",
+      },
+      official: {
+        q: "Band score কি official?",
+        a: "না। এগুলো public IELTS band descriptor ব্যবহার করে AI model-এর আনুমানিক হিসাব। কী উন্নত করতে হবে তা বুঝতে এগুলো ব্যবহার করুন, আসল test-এর ফলাফলের পূর্বাভাস হিসেবে নয়।",
+      },
+      privacy: {
+        q: "আমার essay আর recording কোথায় যায়?",
+        a: "Grade করার জন্য এগুলো AI provider-দের (Google Gemini, Z.ai বা OpenRouter) কাছে পাঠানো হয়। তাদের free tier এই data দিয়ে model উন্নত করতে পারে, তাই ব্যক্তিগত তথ্য লিখবেন না।",
+      },
+      testType: {
+        q: "Academic নাকি General Training?",
+        a: "দুটোই। Sign up করার সময় test type বেছে নিন, পরে Settings-এ যেকোনো সময় বদলাতে পারবেন।",
+      },
+    },
+    finalTitle: "আজই অনুশীলন শুরু করুন",
+    finalText: "এক মিনিটেরও কম সময়ে একটি free account খুলুন।",
+    notAffiliated: "OpenMock-এর সাথে IELTS, British Council, IDP বা Cambridge-এর কোনো সম্পর্ক বা অনুমোদন নেই।",
+  },
+  demo: {
+    title: "নমুনা: একটি Task 2 essay-র AI feedback",
+    intro: "Essay submit করার পর আপনি এই report পান। প্রতিটি correction দেখতে essay-র highlight করা অংশে tap করুন।",
+    exampleNote: "Report দেখানোর জন্য এই নমুনা essay আর তার feedback লেখা হয়েছে। আপনার feedback আপনার নিজের essay-র ওপর ভিত্তি করে হবে।",
+    question: "প্রশ্ন",
+    ctaTitle: "নিজের essay-র feedback নিন",
+    ctaText: "একটি Task 1 বা Task 2 essay লিখুন আর প্রায় এক মিনিটে report পান।",
+    footnote: "নমুনা report।",
+    backHome: "Home-এ ফিরুন",
   },
   login: {
     title: "Sign in করুন",
