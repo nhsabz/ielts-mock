@@ -1,0 +1,96 @@
+{
+  "kind": "vocabulary",
+  "id": "environment-b2",
+  "topic": "environment",
+  "level": "B2",
+  "title": "Environment: useful words (B2)",
+  "titleBn": "পরিবেশ: দরকারি শব্দ (B2)",
+  "source": "original sample",
+  "published": true,
+  "words": [
+    {
+      "word": "emissions",
+      "partOfSpeech": "noun",
+      "meaningEn": "gases or other substances sent into the air",
+      "meaningBn": "নির্গমন; বাতাসে ছাড়া গ্যাস বা ধোঁয়া",
+      "example": "Cars are a major source of carbon emissions in cities."
+    },
+    {
+      "word": "renewable",
+      "partOfSpeech": "adjective",
+      "meaningEn": "coming from a source that does not run out, such as sun or wind",
+      "meaningBn": "নবায়নযোগ্য; যা শেষ হয়ে যায় না (যেমন সূর্য, বাতাস)",
+      "example": "Bangladesh is investing in renewable energy."
+    },
+    {
+      "word": "deforestation",
+      "partOfSpeech": "noun",
+      "meaningEn": "cutting down large areas of forest",
+      "meaningBn": "বন উজাড়",
+      "example": "Deforestation destroys the homes of many animals."
+    },
+    {
+      "word": "biodiversity",
+      "partOfSpeech": "noun",
+      "meaningEn": "the variety of plants and animals in an area",
+      "meaningBn": "জীববৈচিত্র্য",
+      "example": "The Sundarbans has remarkable biodiversity."
+    },
+    {
+      "word": "sustainable",
+      "partOfSpeech": "adjective",
+      "meaningEn": "able to continue without harming the environment",
+      "meaningBn": "টেকসই; পরিবেশের ক্ষতি না করে চালিয়ে যাওয়া যায় এমন",
+      "example": "Farmers are trying more sustainable ways of growing rice."
+    },
+    {
+      "word": "pollutant",
+      "partOfSpeech": "noun",
+      "meaningEn": "a substance that makes air, water or soil dirty",
+      "meaningBn": "দূষক; যে পদার্থ বাতাস, পানি বা মাটি দূষিত করে",
+      "example": "Factories must remove pollutants before releasing water into rivers."
+    },
+    {
+      "word": "mitigate",
+      "partOfSpeech": "verb",
+      "meaningEn": "to make something bad less serious",
+      "meaningBn": "প্রশমিত করা; খারাপ কিছুর প্রভাব কমানো",
+      "example": "Planting trees can help mitigate the effects of flooding."
+    },
+    {
+      "word": "conservation",
+      "partOfSpeech": "noun",
+      "meaningEn": "the protection of nature, animals and resources",
+      "meaningBn": "সংরক্ষণ",
+      "example": "Water conservation is vital during the dry season."
+    },
+    {
+      "word": "landfill",
+      "partOfSpeech": "noun",
+      "meaningEn": "a place where waste is buried under the ground",
+      "meaningBn": "ময়লা মাটিচাপা দেওয়ার জায়গা",
+      "example": "Most plastic ends up in landfill or in the sea."
+    },
+    {
+      "word": "drought",
+      "partOfSpeech": "noun",
+      "meaningEn": "a long period with little or no rain",
+      "meaningBn": "খরা",
+      "example": "The drought ruined the harvest in the north."
+    },
+    {
+      "word": "carbon footprint",
+      "partOfSpeech": "noun",
+      "meaningEn": "the amount of carbon dioxide a person or activity produces",
+      "meaningBn": "কার্বন ফুটপ্রিন্ট; একজন মানুষ বা কাজ থেকে তৈরি কার্বন ডাই-অক্সাইডের পরিমাণ",
+      "example": "Flying less is one way to reduce your carbon footprint."
+    },
+    {
+      "word": "degrade",
+      "partOfSpeech": "verb",
+      "meaningEn": "to make land, water or air worse in quality",
+      "meaningBn": "অবনতি ঘটানো; মান খারাপ করা",
+      "example": "Overgrazing has degraded the soil."
+    }
+  ]
+}

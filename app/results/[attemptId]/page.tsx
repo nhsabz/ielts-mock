@@ -1,3 +1,4 @@
+import { Flame } from "lucide-react";
 import type { Metadata } from "next";
 import { notFound, redirect } from "next/navigation";
 import { Suspense } from "react";
@@ -24,6 +25,7 @@ import { dailyEssayLimit, dailySpeakingLimit } from "@/lib/grading/config";
 import { speakingTestFor } from "@/lib/speaking/attempt-test";
 import { stepKey } from "@/lib/speaking/steps";
 import { format } from "@/lib/i18n";
+import { xpForTest } from "@/lib/progress/xp";
 
 export const metadata: Metadata = { title: "Your result" };
 
@@ -32,6 +34,9 @@ export default function ResultPage({ params }: PageProps<"/results/[attemptId]">
     <main className="mx-auto flex w-full max-w-3xl flex-1 flex-col gap-6 px-4 py-8">
       <Suspense fallback={null}>
         <DiagnosticBanner params={params} />
+      </Suspense>
+      <Suspense fallback={null}>
+        <XpEarned params={params} />
       </Suspense>
       <Suspense fallback={<p className="text-muted-foreground">…</p>}>
         <Result params={params} />
@@ -43,6 +48,20 @@ export default function ResultPage({ params }: PageProps<"/results/[attemptId]">
 async function DiagnosticBanner({ params }: Pick<PageProps<"/results/[attemptId]">, "params">) {
   const { attemptId } = await params;
   return <ContinueDiagnosticBanner attemptId={attemptId} />;
+}
+
+/** SPEC 3.9: every result shows the XP it earned. */
+async function XpEarned({ params }: Pick<PageProps<"/results/[attemptId]">, "params">) {
+  const { attemptId } = await params;
+  const { user, t } = await requireUser();
+  const attempt = await getOwnAttempt(user, attemptId);
+  if (!attempt?.submittedAt) return null;
+  return (
+    <p className="flex items-center gap-2 self-start rounded-full bg-amber-500/15 px-3 py-1 text-sm font-semibold" data-testid="xp-earned">
+      <Flame aria-hidden="true" className="size-4 text-amber-600" />
+      {t.motivation.xpEarnedLabel}: {format(t.motivation.xpEarned, { xp: xpForTest(attempt.skill) })}
+    </p>
+  );
 }
 
 async function Result({ params }: Pick<PageProps<"/results/[attemptId]">, "params">) {

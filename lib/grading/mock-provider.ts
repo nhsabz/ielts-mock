@@ -2,6 +2,7 @@ import { countWords } from "@/lib/writing/word-count";
 import type { ChatMessage } from "./providers";
 import { SPEAKING_MARKER } from "./prompts/speaking";
 import { STUDY_PLAN_MARKER } from "./prompts/study-plan";
+import { WORD_END, WORD_MEANING_MARKER, WORD_START } from "./prompts/word-meaning";
 import { ESSAY_END, ESSAY_START } from "./prompts/writing";
 
 function allText(messages: ChatMessage[]): string {
@@ -82,6 +83,22 @@ function mockStudyPlanReply(messages: ChatMessage[]): string {
   });
 }
 
+/** Deterministic word meaning; "notaword" tests the "not a real word" reply. */
+function mockWordMeaningReply(messages: ChatMessage[]): string {
+  const text = allText(messages);
+  const start = text.indexOf(WORD_START);
+  const end = text.indexOf(WORD_END);
+  const word = start >= 0 && end > start ? text.slice(start + WORD_START.length, end) : "";
+  if (!word || word.includes("notaword")) return JSON.stringify({ word: null });
+  return JSON.stringify({
+    word,
+    partOfSpeech: "noun",
+    meaningEn: `Test-mode meaning of "${word}".`,
+    meaningBn: `"${word}" শব্দের পরীক্ষামূলক অর্থ।`,
+    example: `This is a test-mode example with ${word}.`,
+  });
+}
+
 /**
  * A fake provider for e2e tests (mock auth only): a valid, deterministic reply
  * so the whole grading flow runs without network access or API keys.
@@ -89,6 +106,7 @@ function mockStudyPlanReply(messages: ChatMessage[]): string {
 export function mockGradingReply(messages: ChatMessage[]): string {
   if (allText(messages).includes(SPEAKING_MARKER)) return mockSpeakingReply(messages);
   if (allText(messages).includes(STUDY_PLAN_MARKER)) return mockStudyPlanReply(messages);
+  if (allText(messages).includes(WORD_MEANING_MARKER)) return mockWordMeaningReply(messages);
   const essay = essayFrom(messages);
   const words = countWords(essay);
   const band = words >= 250 ? 6.5 : words >= 150 ? 6 : words >= 50 ? 5 : 4;

@@ -12,10 +12,11 @@ import {
 
 const SAMPLES = path.join(process.cwd(), "content", "samples");
 
-/** Sample tests (the diagnostic set lives in its own folder and is checked in diagnostic.test.ts). */
+/** Sample tests (diagnostic sets and vocabulary decks live in their own folders, checked in their own tests). */
+const OTHER_FOLDERS = ["diagnostic", "vocabulary"];
 function sampleFiles(): string[] {
   return readdirSync(SAMPLES, { recursive: true, encoding: "utf8" })
-    .filter((file) => file.endsWith(".json") && !file.startsWith(`diagnostic${path.sep}`) && !file.startsWith("diagnostic/"))
+    .filter((file) => file.endsWith(".json") && !OTHER_FOLDERS.some((dir) => file.startsWith(`${dir}${path.sep}`) || file.startsWith(`${dir}/`)))
     .map((file) => path.join(SAMPLES, file));
 }
 

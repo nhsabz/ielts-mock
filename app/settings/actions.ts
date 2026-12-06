@@ -4,6 +4,8 @@ import { revalidatePath } from "next/cache";
 import { z } from "zod";
 import { requireUser } from "@/lib/auth/require-user";
 import { OWN_KEY_PROVIDERS, deleteOwnKey, saveOwnKey } from "@/lib/db/api-keys";
+import { saveGoals } from "@/lib/db/goals";
+import { goalsSchema } from "@/lib/progress/goals";
 
 export type OwnKeyError = "key_short" | "key_long" | "failed";
 export type OwnKeyState = { status?: "saved" | "removed"; error?: OwnKeyError };
@@ -30,4 +32,21 @@ export async function removeOwnKeyAction(): Promise<OwnKeyState> {
   if (!ok) return { error: "failed" };
   revalidatePath("/settings");
   return { status: "removed" };
+}
+
+export type GoalsState = { status?: "saved"; error?: boolean };
+
+export async function saveGoalsAction(_previous: GoalsState, formData: FormData): Promise<GoalsState> {
+  const { user } = await requireUser();
+  const parsed = goalsSchema.safeParse({
+    minutes: formData.get("minutes"),
+    questions: formData.get("questions"),
+    tasks: formData.get("tasks"),
+  });
+  if (!parsed.success) return { error: true };
+  const ok = await saveGoals(user, parsed.data).catch(() => false);
+  if (!ok) return { error: true };
+  revalidatePath("/settings");
+  revalidatePath("/dashboard");
+  return { status: "saved" };
 }

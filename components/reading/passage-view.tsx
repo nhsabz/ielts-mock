@@ -2,6 +2,7 @@
 
 import { HighlighterIcon, BookOpenIcon, EraserIcon } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
+import { SaveWordButton } from "@/components/vocab/save-word-button";
 import { lookupWord, type WordMeaning } from "@/app/attempts/lookup";
 import { Button } from "@/components/ui/button";
 import type { Dictionary } from "@/lib/i18n";
@@ -10,6 +11,9 @@ import { lookupWordFrom, splitParagraphs, splitSegments, type Range } from "@/li
 
 type Props = {
   t: Dictionary["test"];
+  vocabT: Dictionary["vocab"];
+  /** The test id, kept with saved words. */
+  source: string;
   passage: { title: string; text: string };
   passageIndex: number;
   highlights: Record<string, Range[]>;
@@ -29,7 +33,7 @@ function offsetWithin(element: Element, node: Node, offset: number): number {
 }
 
 /** The passage with highlighting and (Practice only) word meanings. */
-export function PassageView({ t, passage, passageIndex, highlights, onHighlight, onClearHighlights, practice }: Props) {
+export function PassageView({ t, vocabT, source, passage, passageIndex, highlights, onHighlight, onClearHighlights, practice }: Props) {
   const container = useRef<HTMLDivElement>(null);
   const pending = useRef<PendingSelection | null>(null);
   const [selectionText, setSelectionText] = useState("");
@@ -93,6 +97,7 @@ export function PassageView({ t, passage, passageIndex, highlights, onHighlight,
             {t.meaning}
           </Button>
         )}
+        {practice && <SaveWordButton t={vocabT} selection={selectionText} source={source} />}
         <Button type="button" size="sm" variant="ghost" onClick={onClearHighlights}>
           <EraserIcon aria-hidden />
           {t.clearHighlights}
@@ -128,7 +133,6 @@ export function PassageView({ t, passage, passageIndex, highlights, onHighlight,
           ) : (
             <p>{format(t.lookupNotFound, { word: meaning.word })}</p>
           )}
-          <p className="mt-2 text-xs text-muted-foreground">{t.lookupBanglaLater}</p>
         </aside>
       )}
 

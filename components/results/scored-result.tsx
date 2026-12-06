@@ -3,6 +3,7 @@ import Link from "next/link";
 import { Badge } from "@/components/ui/badge";
 import { buttonVariants } from "@/components/ui/button";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { SaveWordArea } from "@/components/vocab/save-word-area";
 import type { Attempt } from "@/lib/attempts/types";
 import type { QuestionGroupType } from "@/lib/content/schema";
 import { minutesAndSeconds } from "@/lib/dates/format-duration";
@@ -114,25 +115,27 @@ export function ScoredResult({ t, attempt, skill, title, questionText, transcrip
         {hasTranscripts && (
           <TabsContent value="transcript" className="flex flex-col gap-6">
             <p className="text-sm text-muted-foreground">{r.transcriptHint}</p>
-            {transcripts.map((text, i) =>
-              text.trim() ? (
-                <section key={i} aria-labelledby={`transcript-${i}`} className="flex flex-col gap-2">
-                  <h2 id={`transcript-${i}`} className="font-semibold">
-                    {format(t.test.part, { n: i + 1 })}
-                  </h2>
-                  {audioUrls[i] && (
-                    <audio
-                      controls
-                      preload="none"
-                      src={audioUrls[i]}
-                      className="w-full"
-                      aria-label={format(t.test.part, { n: i + 1 })}
-                    />
-                  )}
-                  <p className="whitespace-pre-line leading-relaxed">{text}</p>
-                </section>
-              ) : null,
-            )}
+            <SaveWordArea t={t.vocab} source={attempt.testId ?? "listening"}>
+              {transcripts.map((text, i) =>
+                text.trim() ? (
+                  <section key={i} aria-labelledby={`transcript-${i}`} className="flex flex-col gap-2">
+                    <h2 id={`transcript-${i}`} className="font-semibold">
+                      {format(t.test.part, { n: i + 1 })}
+                    </h2>
+                    {audioUrls[i] && (
+                      <audio
+                        controls
+                        preload="none"
+                        src={audioUrls[i]}
+                        className="w-full"
+                        aria-label={format(t.test.part, { n: i + 1 })}
+                      />
+                    )}
+                    <p className="whitespace-pre-line leading-relaxed">{text}</p>
+                  </section>
+                ) : null,
+              )}
+            </SaveWordArea>
           </TabsContent>
         )}
       </Tabs>
