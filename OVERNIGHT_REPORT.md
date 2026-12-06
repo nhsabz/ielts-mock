@@ -36,6 +36,10 @@ The app is called **OpenMock** everywhere (UI in English and Bangla, README, SPE
 ### Mock tests from `mockIelts.zip`
 - The **Writing** parts of all 15 mocks are converted into `content-private/writing/bd-mock-01..15-writing.json` with their chart images. Each has `source: "mockIelts.zip (Telegram study group), Mock N, Writing"`. `pnpm import-content --dry-run` says all 15 are valid.
 - The sample answers from the zip are kept as `modelAnswer`. After a student submits, the result page shows "Sample answer" under each task (never before). This needed a new column, `test_parts.model_answer`, which students can't read directly.
+- The **Reading** parts of all 15 mocks are converted too (added after the night, on your go-ahead): `content-private/reading/bd-mock-01..15-reading.json`, 3 passages and 40 questions each, with 3 images in `content-private/reading/media/`. Each has `source: "mockIelts.zip (Telegram study group), Mock N, Reading"`. `pnpm import-content --dry-run` now says 30 tests are valid.
+  - Answer keys come from the PDFs. I checked each one against its passage while converting, and ran every typed answer through the app's own marking code (all pass, including word limits).
+  - Flow-charts, notes and tables that were images in the PDFs are typed out as text, so they work on phones and with screen readers. Where a question needs a picture (Mock 8 and 13 diagrams, Mock 14 map), the image is included as well.
+  - Obvious scanning typos in passages are fixed (for example "fur" → "four", "fogs" → "frogs", a repeated sentence in Mock 15).
 
 ### Study section from the study-materials zip
 - `/study`: 27 lessons (Listening 3, Reading 8, Writing 11, Speaking 5). Each has key points, steps, an example, useful phrases and common mistakes, in English and Bangla, with an English / বাংলা / Both switch that the device remembers.
@@ -99,13 +103,13 @@ pnpm import-study
 
 1. Write a Task 2 essay of 250+ words, submit, and check it is graded within a minute or two. The `grading_jobs` table shows which provider graded it.
 2. Open a `bd-mock-NN` Writing test, submit, and check "Sample answer" appears only after submitting.
-3. Signed in, open a lesson with handouts (for example a Writing Task 1 lesson) and open a PDF.
-4. Finish a Reading test, then check the dashboard and `/reports`.
-5. Add your own Gemini key in Settings and grade an essay with it.
+3. Take one `bd-mock-NN` Reading test (Mock 14 has a map question, Mock 13 a diagram) and check the questions and marking look right.
+4. Signed in, open a lesson with handouts (for example a Writing Task 1 lesson) and open a PDF.
+5. Finish a Reading test, then check the dashboard and `/reports`.
+6. Add your own Gemini key in Settings and grade an essay with it.
 
 ## Not done, and why
 
-- **Reading from the 15 mocks:** not converted. Each has about 40 questions in mixed layouts that need careful checking against the answer keys. Rushing it risks wrong answer keys, which is worse than no test. Good next task.
 - **Listening from the mocks:** the audio is only on Google Drive links inside the PDFs. Downloading it needs your explicit OK, so I didn't. If you want it, put the audio files in `content-private/listening/media/` and I'll convert the questions.
 - **Speaking from the mocks:** they are Part 2 cue cards only. The Speaking format needs Parts 1, 2 and 3, so they don't fit yet. Speaking practice itself isn't built.
 - **Listening and Speaking practice pages** are still placeholders.
@@ -125,6 +129,14 @@ pnpm import-study
 - Mock 10's Task 2 question is the same as Mock 6's.
 - Mock 12's sample Task 2 answer is for a different question, so I left it out.
 - Mock 4's sample Task 2 answer stops halfway, so I left it out.
+- Reading answer keys I changed, because the source key was clearly wrong:
+  - Mock 2, Q14: the key says vii for both paragraph A and C; A is viii ("A fortunate accident").
+  - Mock 15, Q18: the key says E; the aim of sociobiology is stated in paragraph I.
+  - Mocks 2, 3 and 4 give TRUE/FALSE keys for "views of the writer" questions; they are YES/NO questions, so I used YES/NO.
+- Reading questions I had to reshape to fit the app (one answer per question number):
+  - Mock 10, Q13 asks for TWO letters in one box. It is now a single choice between pairs ("faith and energy" is correct).
+  - Mock 13, Q33 and Q35 each had two blanks for one mark. They are now one blank each with a three-word limit ("Jupiter and Saturn", "sensors and circuits", either order).
+- Some passages had no title in the PDF, so I gave them plain ones (for example "Deafhood", "Forests in Europe"), avoiding titles that would give away a "best title" question.
 
 ---
 
