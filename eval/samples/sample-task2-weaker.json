@@ -1,0 +1,15 @@
+{
+  "id": "sample-task2-weaker",
+  "source": "original sample written for OpenMock; the band is the author's estimate, not an examiner's",
+  "taskNo": 2,
+  "testType": "academic",
+  "prompt": "Some people think that children should start school at a very young age, while others believe they should not go to school until they are older. Discuss both views and give your own opinion.",
+  "essay": "Nowadays many parents are thinking about when their children should go to school. Some people say children must start school very early but other people think it is better to wait. In this essay I will discuss both side and give my opinion.\n\nFirst, there are some advantage for starting school young. Children can learn many things like reading and counting when they are small, because small children brain is like a sponge. Also, they can make friends and learn how to share with other children. For example, my cousin started school when he was three years old and now he is very good in english and maths. Parents who are working also need a place for their children in the day time.\n\nOn the other hand, some people think children is too small for school. They need to play and stay with their family. If they go to school too early they can feel stress and they will not like studying later. In some countries like Finland, children start school at seven and the education there is very good. So starting late is not a problem.\n\nIn my opinion, I think children should start school at five or six years. Before this age they should play at home or in a playgroup and learn some simple things from parents. When they are six they are ready for sit in the class and listen to the teacher.\n\nIn conclusion, there are good points in both views. Starting early help children to learn more, but starting late give them time to play. I believe the best age is around six years old.",
+  "examinerBand": 5.5,
+  "examinerCriteria": {
+    "taskResponse": 6,
+    "coherenceCohesion": 6,
+    "lexicalResource": 5.5,
+    "grammaticalRange": 5
+  }
+}

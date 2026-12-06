@@ -27,6 +27,9 @@ playwright/.cache/
 # private question bank
 content-private/
 
+# essays with examiner bands for scripts/eval-grading.ts (third-party content)
+eval/essays/
+
 # Supabase CLI local state
 supabase/.temp/
 supabase/.branches/

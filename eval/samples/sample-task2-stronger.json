@@ -1,0 +1,15 @@
+{
+  "id": "sample-task2-stronger",
+  "source": "original sample written for OpenMock; the band is the author's estimate, not an examiner's",
+  "taskNo": 2,
+  "testType": "academic",
+  "prompt": "In many cities, private car use is increasing. Some people believe the government should make public transport free to reduce traffic. To what extent do you agree or disagree?",
+  "essay": "As cities grow, roads are becoming more congested, and some argue that making public transport free is the most effective way to persuade drivers to leave their cars at home. While I accept that lower fares can encourage some people to switch, I largely disagree that free transport alone would solve the problem.\n\nThere are clear arguments in favour of removing fares. For low-income workers, the daily cost of buses and trains can be a significant burden, and free travel would give them better access to jobs and education. In addition, it would remove one of the most common excuses for driving, since a free bus journey is hard to beat on price. Tallinn, the capital of Estonia, introduced free public transport for residents in 2013, and passenger numbers rose noticeably in the following years.\n\nHowever, price is rarely the main reason why people choose to drive. Most commuters care more about speed, comfort and reliability. If buses are overcrowded, infrequent or stuck in the same traffic as cars, making them free will not tempt many drivers. Moreover, fares are an important source of funding. Without this income, transport authorities would depend entirely on taxes, and services might actually deteriorate if budgets were cut. In fact, the studies from Tallinn suggest that many new passengers had previously walked or cycled, rather than driven.\n\nA more effective approach would combine better services with measures that make driving less attractive. Dedicated bus lanes, more frequent trains and congestion charges, such as those used in London and Singapore, have reduced traffic far more reliably than fare cuts alone. Discounted fares could still be offered to students and people on low incomes, so that cost does not prevent anyone from travelling.\n\nIn conclusion, although free public transport may help some groups and slightly reduce car use, I do not believe it is the best solution to traffic congestion. Governments should instead invest in faster, more reliable services and discourage unnecessary car journeys.",
+  "examinerBand": 7.5,
+  "examinerCriteria": {
+    "taskResponse": 7.5,
+    "coherenceCohesion": 7.5,
+    "lexicalResource": 7.5,
+    "grammaticalRange": 7.5
+  }
+}
