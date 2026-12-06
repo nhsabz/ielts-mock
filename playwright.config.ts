@@ -35,6 +35,8 @@ export default defineConfig({
       // Test-only secret so the Settings "own key" flow can encrypt in e2e tests.
       API_KEY_ENCRYPTION_SECRET: "e2e-only-not-a-real-secret",
       CRON_SECRET: "e2e-only-cron-secret",
+      // Small, so the tutor test can reach the daily limit.
+      TUTOR_DAILY_LIMIT: "3",
     },
   },
 });

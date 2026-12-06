@@ -101,6 +101,15 @@ export function dailyWordLimit(env: Env = process.env): number {
   return Number.isInteger(value) && value > 0 ? value : 40;
 }
 
+/** Tutor chat messages one user may send per day (UTC). Users with their own API key are not limited. */
+export function dailyTutorLimit(env: Env = process.env): number {
+  const value = Number(env.TUTOR_DAILY_LIMIT);
+  return Number.isInteger(value) && value > 0 ? value : 50;
+}
+
+/** How long the tutor waits for a provider to start answering before trying the next one. */
+export const TUTOR_TIMEOUT_MS = 20_000;
+
 /** A Speaking test with less recorded speech than this is not sent for grading. */
 export const MIN_SPEECH_SECONDS = 20;
 

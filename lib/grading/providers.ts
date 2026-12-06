@@ -76,6 +76,105 @@ export async function callChat(
   return content;
 }
 
+/** Longest wait for the next piece of a streamed reply before giving up. */
+export const STREAM_IDLE_MS = 30_000;
+
+/** Chat messages for streaming; earlier tutor replies go back as "assistant". */
+export type StreamMessage = { role: "system" | "user" | "assistant"; content: string };
+
+/** Text pieces of one server-sent-events body from /chat/completions with stream: true. */
+async function* readEventStream(body: ReadableStream<Uint8Array>, providerId: string, touch: () => void): AsyncGenerator<string> {
+  const reader = body.getReader();
+  const decoder = new TextDecoder();
+  let buffer = "";
+  try {
+    for (;;) {
+      const { done, value } = await reader.read();
+      if (done) return;
+      touch();
+      buffer += decoder.decode(value, { stream: true });
+      const lines = buffer.split("\n");
+      buffer = lines.pop() ?? "";
+      for (const raw of lines) {
+        const line = raw.trim();
+        if (!line.startsWith("data:")) continue;
+        const data = line.slice(5).trim();
+        if (data === "[DONE]") return;
+        let event: unknown;
+        try {
+          event = JSON.parse(data);
+        } catch {
+          throw new ProviderError(`${providerId} sent a broken stream event`, "invalid_output");
+        }
+        const piece = (event as { choices?: { delta?: { content?: unknown } }[] }).choices?.[0]?.delta?.content;
+        if (typeof piece === "string" && piece !== "") yield piece;
+      }
+    }
+  } finally {
+    reader.releaseLock();
+  }
+}
+
+/**
+ * Streams one chat reply as text pieces. Throws ProviderError: before the first
+ * piece for HTTP and connection failures, later if the stream breaks or stalls.
+ */
+export async function* streamChat(
+  provider: ProviderConfig,
+  messages: StreamMessage[],
+  fetchImpl: FetchLike = fetch,
+): AsyncGenerator<string> {
+  if (provider.id === "mock") {
+    const reply = mockGradingReply(messages.map((m) => ({ role: m.role === "system" ? "system" : "user", content: m.content })));
+    for (const word of reply.split(/(?<= )/)) yield word;
+    return;
+  }
+
+  const controller = new AbortController();
+  let timer = setTimeout(() => controller.abort(), provider.timeoutMs);
+  const touch = () => {
+    clearTimeout(timer);
+    timer = setTimeout(() => controller.abort(), STREAM_IDLE_MS);
+  };
+
+  try {
+    let response: Response;
+    try {
+      response = await fetchImpl(`${provider.baseUrl.replace(/\/$/, "")}/chat/completions`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json", Authorization: `Bearer ${provider.apiKey}` },
+        body: JSON.stringify({ model: provider.model, messages, temperature: 0.5, stream: true }),
+        signal: controller.signal,
+      });
+    } catch (error) {
+      const name = (error as Error).name;
+      if (name === "AbortError" || name === "TimeoutError") {
+        throw new ProviderError(`${provider.id} timed out after ${provider.timeoutMs} ms`, "timeout");
+      }
+      throw new ProviderError(`${provider.id} could not be reached`, "network");
+    }
+
+    if (!response.ok || !response.body) {
+      const detail = (await response.text().catch(() => "")).slice(0, 200);
+      const kind: FailureKind = response.status === 429 ? "rate_limit" : response.status >= 500 ? "server" : "client";
+      throw new ProviderError(`${provider.id} answered HTTP ${response.status}: ${detail}`, kind, response.status);
+    }
+
+    try {
+      yield* readEventStream(response.body, provider.id, touch);
+    } catch (error) {
+      if (error instanceof ProviderError) throw error;
+      const name = (error as Error).name;
+      throw new ProviderError(
+        name === "AbortError" ? `${provider.id} stopped sending` : `${provider.id} stream broke`,
+        name === "AbortError" ? "timeout" : "network",
+      );
+    }
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
 export type Attempt = { provider: string; model: string; error: string; kind: FailureKind };
 
 export type FallbackResult<T> =

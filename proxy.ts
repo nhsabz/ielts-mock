@@ -13,6 +13,7 @@ const SIGNED_IN_ONLY = [
   "/results",
   "/settings",
   "/reports",
+  "/tutor",
 ];
 const SIGNED_OUT_ONLY = ["/login"];
 

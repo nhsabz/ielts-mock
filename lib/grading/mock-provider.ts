@@ -2,6 +2,7 @@ import { countWords } from "@/lib/writing/word-count";
 import type { ChatMessage } from "./providers";
 import { SPEAKING_MARKER } from "./prompts/speaking";
 import { STUDY_PLAN_MARKER } from "./prompts/study-plan";
+import { TUTOR_MARKER } from "./prompts/tutor";
 import { WORD_END, WORD_MEANING_MARKER, WORD_START } from "./prompts/word-meaning";
 import { ESSAY_END, ESSAY_START } from "./prompts/writing";
 
@@ -99,11 +100,26 @@ function mockWordMeaningReply(messages: ChatMessage[]): string {
   });
 }
 
+/** Deterministic tutor reply that echoes the mode, language, target band and question, so e2e tests can check them. */
+function mockTutorReply(messages: ChatMessage[]): string {
+  const system = allText(messages.slice(0, 1));
+  const last = messages.at(-1);
+  const question = typeof last?.content === "string" ? last.content.replace(/\s+/g, " ").slice(0, 60) : "";
+  const mode = /^Mode: ([^.\n]+)/m.exec(system)?.[1] ?? "unknown";
+  const target = /^Target band: (\S+)/m.exec(system)?.[1] ?? "unknown";
+  const turns = messages.filter((m) => m.role === "user").length;
+  if (system.includes("reply in Bangla")) {
+    return `পরীক্ষামূলক tutor উত্তর (${mode})। আপনার প্রশ্ন: "${question}"। Target band: ${target}। Messages: ${turns}।`;
+  }
+  return `Test-mode tutor reply (${mode}). You asked: "${question}". Target band: ${target}. Messages: ${turns}.`;
+}
+
 /**
  * A fake provider for e2e tests (mock auth only): a valid, deterministic reply
  * so the whole grading flow runs without network access or API keys.
  */
 export function mockGradingReply(messages: ChatMessage[]): string {
+  if (allText(messages).includes(TUTOR_MARKER)) return mockTutorReply(messages);
   if (allText(messages).includes(SPEAKING_MARKER)) return mockSpeakingReply(messages);
   if (allText(messages).includes(STUDY_PLAN_MARKER)) return mockStudyPlanReply(messages);
   if (allText(messages).includes(WORD_MEANING_MARKER)) return mockWordMeaningReply(messages);
