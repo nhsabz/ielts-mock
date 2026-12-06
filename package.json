@@ -12,7 +12,8 @@
     "test:watch": "vitest",
     "test:e2e": "playwright test",
     "import-content": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON scripts/import-content.ts",
-    "import-study": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON scripts/import-study.ts"
+    "import-study": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON scripts/import-study.ts",
+    "eval-grading": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON --import ./scripts/ts-paths.mjs scripts/eval-grading.ts"
   },
   "dependencies": {
     "@base-ui/react": "^1.9.0",

@@ -66,6 +66,27 @@ You need Node.js 22.18 or newer (the import script uses Node's built-in TypeScri
 
 Essays are graded right after submitting (Next.js `after()`), one at a time. A sweep at `/api/cron/grade` retries failed or stuck jobs, queues essays and Speaking tests held back by the daily limit, and writes study plans that are still waiting. It runs once a day on Vercel Cron (`vercel.json`) and every 10 minutes from GitHub Actions (`.github/workflows/grade-sweep.yml`). For the GitHub one, add two repository secrets: `SITE_URL` (your Vercel URL) and `CRON_SECRET` (the same value as on Vercel). Set every variable from `.env.example` on Vercel too.
 
+### Grading accuracy
+
+`pnpm eval-grading` checks how close the AI Writing bands are to real examiner bands. It grades every essay in `eval/essays/` with every provider that has a key in `.env.local`, using the app's own prompt, Zod schema and band rounding, and prints one row per provider: mean absolute error (MAE), % of essays within ±0.5 band of the examiner, % of replies that were invalid JSON, and average time per essay. The full results (ids, bands and timings, no essay text) are saved to `eval/results/<date>.json`.
+
+Put essays with known examiner bands in `eval/essays/` (git-ignored, because examiner-marked essays are usually third-party content), one JSON file each:
+
+```json
+{
+  "id": "cambridge-18-test-1-task-2",
+  "source": "where the essay and its band come from",
+  "taskNo": 2,
+  "testType": "academic",
+  "prompt": "the task question",
+  "essay": "the essay text",
+  "examinerBand": 6.5,
+  "examinerCriteria": { "taskResponse": 6, "coherenceCohesion": 7, "lexicalResource": 6.5, "grammaticalRange": 6.5 }
+}
+```
+
+`examinerCriteria` is optional. Academic Task 1 essays also need `imageDescription` (the chart in words), because the script sends no images. Options: `--dir eval/samples` (the 2 committed samples, whose bands are only the author's estimate, so they test the script, not the grader), `--providers gemini,zai`, `--limit 10`, `--pause-ms 6000` (pause between requests, default 4000, for free-tier rate limits) and `--dry-run` (only checks the files). Target before launch: MAE of 0.5 band or less on 30-50 essays. Results: not measured yet.
+
 ## Checks
 
 ```
@@ -96,8 +117,11 @@ lib/listening/       Listening player helpers (skips, volume, Exam review limit)
 lib/writing/         word count and Writing task loading
 content/samples/     2 original sample tests per skill (committed)
 content-private/     your question bank (git-ignored)
-scripts/             import-content.ts
+scripts/             import-content.ts, eval-grading.ts
 supabase/migrations/ SQL migrations (never edit the database by hand)
+eval/samples/        2 original sample essays for eval-grading (committed)
+eval/essays/         your essays with examiner bands (git-ignored)
+eval/results/        eval-grading results
 tests/unit/          Vitest tests
 tests/e2e/           Playwright tests
 ```

@@ -16,13 +16,16 @@ export type ChatMessage = { role: "system" | "user"; content: string | ChatPart[
 export type FailureKind = "rate_limit" | "server" | "timeout" | "network" | "client" | "invalid_output";
 
 export class ProviderError extends Error {
-  constructor(
-    message: string,
-    readonly kind: FailureKind,
-    readonly status?: number,
-  ) {
+  // Plain fields, not constructor parameter properties: Node's built-in TypeScript
+  // (used by scripts/eval-grading.ts) can't run those.
+  readonly kind: FailureKind;
+  readonly status?: number;
+
+  constructor(message: string, kind: FailureKind, status?: number) {
     super(message);
     this.name = "ProviderError";
+    this.kind = kind;
+    this.status = status;
   }
 }
 
