@@ -231,7 +231,12 @@ export function mockAttemptOwner(id: string): string | null {
   return mockAttempts().get(id)?.userId ?? null;
 }
 
-/** Mock mode only: stand-in for the worker writing the graded Writing band. */
+/** Mock mode only: every attempt, for the Speaking grading sweep. */
+export function allMockAttempts(): Attempt[] {
+  return [...mockAttempts().values()];
+}
+
+/** Mock mode only: stand-in for the worker writing the graded band. */
 export function setMockAttemptBand(id: string, band: number | null): void {
   const current = mockAttempts().get(id);
   if (current) mockAttempts().set(id, { ...current, band });

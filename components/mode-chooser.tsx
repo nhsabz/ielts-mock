@@ -5,6 +5,7 @@ import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 import { SoundCheck } from "@/components/listening/sound-check";
+import { MicCheck } from "@/components/speaking/mic-check";
 import type { Dictionary } from "@/lib/i18n";
 import { format } from "@/lib/i18n";
 
@@ -14,18 +15,21 @@ type Props = {
   writingT?: Dictionary["writing"];
   /** Listening adds a sound check and has no timer choice: the audio sets the pace. */
   listeningT?: Dictionary["listening"];
-  skill: "reading" | "listening" | "writing";
+  /** Speaking has one mode and adds a microphone check. */
+  speakingT?: Dictionary["speaking"];
+  skill: "reading" | "listening" | "writing" | "speaking";
   testId: string;
   durationMin: number;
   action: (formData: FormData) => void | Promise<void>;
 };
 
 /** Practice vs Exam, and (for Practice) timer or not. */
-export function ModeChooser({ t, writingT, listeningT, skill, testId, durationMin, action }: Props) {
+export function ModeChooser({ t, writingT, listeningT, speakingT, skill, testId, durationMin, action }: Props) {
   const [mode, setMode] = useState<"practice" | "exam">("practice");
   const [timer, setTimer] = useState<"untimed" | "timed">("untimed");
   const [pending, setPending] = useState(false);
   const [soundOk, setSoundOk] = useState(false);
+  const [micOk, setMicOk] = useState(false);
   const ids = useId();
 
   return (
@@ -33,7 +37,13 @@ export function ModeChooser({ t, writingT, listeningT, skill, testId, durationMi
       <input type="hidden" name="skill" value={skill} />
       <input type="hidden" name="testId" value={testId} />
 
-      {writingT ? (
+      {speakingT ? (
+        <>
+          <input type="hidden" name="mode" value="practice" />
+          <input type="hidden" name="timer" value="untimed" />
+          <MicCheck t={speakingT} confirmed={micOk} onConfirmedChange={setMicOk} />
+        </>
+      ) : writingT ? (
         <fieldset className="flex flex-col gap-2">
           <legend id={`${ids}-mode`} className="mb-2 text-lg font-semibold">
             {t.modeHeading}
@@ -68,7 +78,7 @@ export function ModeChooser({ t, writingT, listeningT, skill, testId, durationMi
 
       {listeningT && <input type="hidden" name="timer" value="untimed" />}
 
-      {!writingT && !listeningT && mode === "practice" && (
+      {!writingT && !listeningT && !speakingT && mode === "practice" && (
         <fieldset className="flex flex-col gap-2">
           <legend id={`${ids}-timer`} className="mb-2 text-sm font-medium">
             {t.timer}
@@ -87,7 +97,7 @@ export function ModeChooser({ t, writingT, listeningT, skill, testId, durationMi
 
       {listeningT && <SoundCheck t={listeningT} confirmed={soundOk} onConfirmedChange={setSoundOk} />}
 
-      <Button type="submit" size="lg" disabled={pending || (listeningT !== undefined && !soundOk)}>
+      <Button type="submit" size="lg" disabled={pending || (listeningT !== undefined && !soundOk) || (speakingT !== undefined && !micOk)}>
         {t.begin}
       </Button>
     </form>

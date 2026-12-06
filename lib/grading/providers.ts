@@ -6,7 +6,11 @@ import { mockGradingReply } from "./mock-provider";
  * (Gemini, Z.ai and OpenRouter all offer it).
  */
 
-export type ChatPart = { type: "text"; text: string } | { type: "image_url"; image_url: { url: string } };
+export type ChatPart =
+  | { type: "text"; text: string }
+  | { type: "image_url"; image_url: { url: string } }
+  /** Base64 audio; only sent to providers with `audio: true`. */
+  | { type: "input_audio"; input_audio: { data: string; format: "wav" } };
 export type ChatMessage = { role: "system" | "user"; content: string | ChatPart[] };
 
 export type FailureKind = "rate_limit" | "server" | "timeout" | "network" | "client" | "invalid_output";

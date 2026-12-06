@@ -3,8 +3,12 @@ import type { OwnKey, ProviderConfig } from "./config";
 import { textOnlyWritingMessages, writingMessages, type WritingPromptInput } from "./prompts/writing";
 import { runWithFallback, type Attempt, type FetchLike } from "./providers";
 import { parseWritingGrade, type WritingGrade } from "./schema";
+import type { SpeakingJob } from "./speaking-worker";
 
-export type GradingJob = { id: string; submissionId: string; userId: string; tries: number };
+export type WritingJob = { kind?: "writing"; id: string; submissionId: string; userId: string; tries: number };
+
+/** A queued job: one Writing essay or one whole Speaking test. */
+export type GradingJob = WritingJob | SpeakingJob;
 
 export type JobContext = { input: WritingPromptInput; ownKey: OwnKey | null };
 
@@ -20,10 +24,12 @@ export type GradedResult = {
 /** Everything the worker needs from the outside world, so it can be tested with fakes. */
 export type WorkerDeps = {
   claimNextJob(): Promise<GradingJob | null>;
-  loadContext(job: GradingJob): Promise<JobContext | null>;
+  loadContext(job: WritingJob): Promise<JobContext | null>;
   chainFor(ownKey: OwnKey | null): ProviderConfig[];
-  saveResult(job: GradingJob, result: GradedResult): Promise<void>;
-  markFailed(job: GradingJob, error: string, lastProvider: string | null): Promise<void>;
+  saveResult(job: WritingJob, result: GradedResult): Promise<void>;
+  markFailed(job: WritingJob, error: string, lastProvider: string | null): Promise<void>;
+  /** Grades a Speaking job (see speaking-worker.ts). */
+  gradeSpeaking?(job: SpeakingJob): Promise<JobOutcome>;
   fetchImpl?: FetchLike;
   log?: (line: string) => void;
 };
@@ -40,6 +46,11 @@ export async function processNextJob(deps: WorkerDeps): Promise<JobOutcome> {
   const log = deps.log ?? (() => {});
   const job = await deps.claimNextJob();
   if (!job) return "idle";
+  if (job.kind === "speaking") {
+    if (deps.gradeSpeaking) return deps.gradeSpeaking(job);
+    log(`grading: no Speaking grader for job ${job.id}`);
+    return "failed";
+  }
 
   try {
     const context = await deps.loadContext(job);

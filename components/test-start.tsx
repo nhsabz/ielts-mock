@@ -5,11 +5,11 @@ import { ModeChooser } from "@/components/mode-chooser";
 import { Badge } from "@/components/ui/badge";
 import { requireUser } from "@/lib/auth/require-user";
 import { listOwnAttempts } from "@/lib/db/attempts";
-import { getListeningTest, getReadingTest, getWritingTest } from "@/lib/db/content";
+import { getListeningTest, getReadingTest, getSpeakingTest, getWritingTest } from "@/lib/db/content";
 import { format } from "@/lib/i18n";
 
 type Props = {
-  skill: "reading" | "listening" | "writing";
+  skill: "reading" | "listening" | "writing" | "speaking";
   params: Promise<{ testId: string }>;
 };
 
@@ -22,7 +22,9 @@ export async function TestStart({ skill, params }: Props) {
       ? await getReadingTest(testId)
       : skill === "listening"
         ? await getListeningTest(testId)
-        : await getWritingTest(testId);
+        : skill === "speaking"
+          ? await getSpeakingTest(testId)
+          : await getWritingTest(testId);
   if (!test) {
     notFound();
   }
@@ -31,6 +33,7 @@ export async function TestStart({ skill, params }: Props) {
     reading: t.start.readingInstructions,
     listening: t.start.listeningInstructions,
     writing: t.start.writingInstructions,
+    speaking: t.start.speakingInstructions,
   }[skill];
   const typeLabel = test.type === "academic" ? t.onboarding.academic : t.onboarding.general;
 
@@ -72,6 +75,7 @@ export async function TestStart({ skill, params }: Props) {
         t={t.start}
         writingT={skill === "writing" ? t.writing : undefined}
         listeningT={skill === "listening" ? t.listening : undefined}
+        speakingT={skill === "speaking" ? t.speaking : undefined}
         skill={skill}
         testId={test.id}
         durationMin={test.durationMin}

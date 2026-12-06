@@ -34,6 +34,14 @@ export const attemptStateSchema = z.object({
       reviewEndsAt: z.iso.datetime().optional(),
     })
     .optional(),
+  /** The student's own cue card, for Speaking "custom cue card" attempts (Part 2 only). */
+  speakingCustom: z
+    .object({
+      topic: z.string().min(10).max(300),
+      bullets: z.array(z.string().min(1).max(200)).max(5),
+      finalLine: z.string().max(300),
+    })
+    .optional(),
   /** The student's own question, for Writing "custom question" attempts. */
   custom: z
     .object({

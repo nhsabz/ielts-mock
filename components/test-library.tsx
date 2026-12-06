@@ -21,7 +21,7 @@ const filtersSchema = z.object({
 });
 
 type Props = {
-  skill: "reading" | "listening" | "writing";
+  skill: "reading" | "listening" | "writing" | "speaking";
   searchParams: Promise<Record<string, string | string[] | undefined>>;
 };
 
@@ -66,6 +66,13 @@ export async function TestLibrary({ skill, searchParams }: Props) {
         <Link href="/writing/custom" className="flex flex-col gap-1 rounded-xl border border-primary/40 bg-primary/5 p-4 hover:bg-primary/10">
           <span className="font-semibold">{t.writing.customLink}</span>
           <span className="text-sm text-muted-foreground">{t.writing.customLinkHint}</span>
+        </Link>
+      )}
+
+      {skill === "speaking" && (
+        <Link href="/speaking/custom" className="flex flex-col gap-1 rounded-xl border border-primary/40 bg-primary/5 p-4 hover:bg-primary/10">
+          <span className="font-semibold">{t.speaking.customLink}</span>
+          <span className="text-sm text-muted-foreground">{t.speaking.customLinkHint}</span>
         </Link>
       )}
 

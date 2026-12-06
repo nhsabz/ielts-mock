@@ -12,6 +12,7 @@ import {
   type ListeningTestContent,
   type QuestionGroupType,
   type ReadingTestContent,
+  type SpeakingTestContent,
   type TestType,
   type WordLimit,
   type WritingTestContent,
@@ -67,6 +68,16 @@ export type PublicListeningTest = TestSummary & {
   skill: "listening";
   totalQuestions: number;
   parts: PublicListeningPart[];
+};
+
+export type CueCard = { topic: string; bullets: string[]; finalLine: string };
+
+/** Speaking has no answers to hide: the questions are the whole test. */
+export type PublicSpeakingTest = TestSummary & {
+  skill: "speaking";
+  part1: string[];
+  part2: CueCard;
+  part3: string[];
 };
 
 export type PublicWritingTask = {
@@ -145,6 +156,16 @@ export function toPublicListeningTest(
       audioUrl: resolveMedia(p.audio),
       groups: p.groups.map((g) => toPublicGroup(g, resolveMedia)),
     })),
+  };
+}
+
+export function toPublicSpeakingTest(test: SpeakingTestContent): PublicSpeakingTest {
+  return {
+    ...toSummary(test),
+    skill: "speaking",
+    part1: test.part1.questions,
+    part2: test.part2,
+    part3: test.part3.questions,
   };
 }
 

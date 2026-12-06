@@ -5,10 +5,10 @@ import { z } from "zod";
 import { answersSchema, attemptStateSchema } from "@/lib/attempts/types";
 import { requireUser } from "@/lib/auth/require-user";
 import { createAttempt, finalizeAttempt, getOwnAttempt, listOwnAttempts, saveAttemptProgress } from "@/lib/db/attempts";
-import { getAnswerKey, getListeningTest, getReadingTest, getWritingTest } from "@/lib/db/content";
+import { getAnswerKey, getListeningTest, getReadingTest, getSpeakingTest, getWritingTest } from "@/lib/db/content";
 import { scoreAttempt } from "@/lib/scoring/score";
 
-const startSkill = z.enum(["reading", "listening", "writing"]);
+const startSkill = z.enum(["reading", "listening", "writing", "speaking"]);
 
 const startSchema = z.discriminatedUnion("mode", [
   z.object({ skill: startSkill, testId: z.string().min(1).max(80), mode: z.literal("exam") }),
@@ -42,7 +42,7 @@ export async function startAttempt(formData: FormData) {
       testId: test.id,
       mode: input.mode,
       // A Listening exam is paced by the audio and a 2-minute review, not a fixed countdown.
-      timed: input.mode === "exam" ? input.skill !== "listening" : input.timer === "timed",
+      timed: input.mode === "exam" ? input.skill !== "listening" && input.skill !== "speaking" : input.timer === "timed",
       durationMin: test.durationMin,
     }));
 
@@ -52,6 +52,7 @@ export async function startAttempt(formData: FormData) {
 function loadTest(skill: z.infer<typeof startSkill>, testId: string) {
   if (skill === "reading") return getReadingTest(testId);
   if (skill === "listening") return getListeningTest(testId);
+  if (skill === "speaking") return getSpeakingTest(testId);
   return getWritingTest(testId);
 }
 

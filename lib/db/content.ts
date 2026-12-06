@@ -6,11 +6,13 @@ import {
   fixedOptionsFor,
   toPublicListeningTest,
   toPublicReadingTest,
+  toPublicSpeakingTest,
   toPublicWritingTest,
   toSummary,
   type PublicGroup,
   type PublicListeningTest,
   type PublicReadingTest,
+  type PublicSpeakingTest,
   type PublicWritingTest,
   type TestSummary,
 } from "@/lib/content/public";
@@ -20,6 +22,7 @@ import {
   QUESTION_GROUP_TYPES,
   TEST_TYPES,
   answerModeFor,
+  speakingTestSchema,
   type ContentSkill,
 } from "@/lib/content/schema";
 import { answerKeyFromContent } from "@/lib/scoring/answer-key";
@@ -64,12 +67,13 @@ const partRowSchema = z.object({
   audio_path: z.string().nullable(),
   image_path: z.string().nullable(),
   min_words: z.number().nullable(),
+  content: z.unknown(),
   question_groups: z.array(groupRowSchema),
 });
 
 const TEST_COLUMNS = "id, skill, type, title, difficulty, source, duration_min";
 const PART_COLUMNS =
-  "part_no, title, passage_text, audio_path, prompt, image_path, min_words, question_groups(position, type, instructions, word_limit, options, choose, image_path, context, questions(number, text, options))";
+  "part_no, title, passage_text, audio_path, prompt, image_path, min_words, content, question_groups(position, type, instructions, word_limit, options, choose, image_path, context, questions(number, text, options))";
 
 function summaryFromRow(row: z.infer<typeof testRowSchema>): TestSummary {
   return {
@@ -177,6 +181,28 @@ export async function getListeningTranscripts(testId: string): Promise<string[]>
     .parse(data)
     .sort((a, b) => a.part_no - b.part_no)
     .map((row) => row.transcript ?? "");
+}
+
+export async function getSpeakingTest(id: string): Promise<PublicSpeakingTest | null> {
+  if (isMockAuthEnabled()) {
+    const test = getSampleTest(id);
+    return test?.skill === "speaking" ? toPublicSpeakingTest(test) : null;
+  }
+  const loaded = await loadTestWithParts(id, "speaking");
+  if (!loaded) return null;
+  const { row, parts } = loaded;
+  const content = (n: number) => parts.find((p) => p.part_no === n)?.content;
+  const part1 = speakingTestSchema.shape.part1.safeParse(content(1));
+  const part2 = speakingTestSchema.shape.part2.safeParse(content(2));
+  const part3 = speakingTestSchema.shape.part3.safeParse(content(3));
+  if (!part1.success || !part2.success || !part3.success) return null;
+  return {
+    ...summaryFromRow(row),
+    skill: "speaking",
+    part1: part1.data.questions,
+    part2: part2.data,
+    part3: part3.data.questions,
+  };
 }
 
 export async function getWritingTest(id: string): Promise<PublicWritingTest | null> {

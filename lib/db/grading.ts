@@ -16,11 +16,24 @@ import {
 } from "@/lib/grading/config";
 import { describeSvg, type WritingPromptInput } from "@/lib/grading/prompts/writing";
 import { CRITERIA, writingGradeSchema, type Criterion, type WritingGrade } from "@/lib/grading/schema";
-import { runWorker, type GradedResult, type GradingJob, type JobContext, type WorkerDeps } from "@/lib/grading/worker";
+import {
+  runWorker,
+  type GradedResult,
+  type GradingJob,
+  type JobContext,
+  type WorkerDeps,
+  type WritingJob,
+} from "@/lib/grading/worker";
 import { LANGUAGES, TEST_TYPES } from "@/lib/profile/schema";
 import { loadOwnKey } from "./api-keys";
 import { mockAttemptOwner, setMockAttemptBand } from "./attempts";
 import { getProfile } from "./profiles";
+import {
+  claimMockSpeakingJob,
+  gradeSpeakingNow,
+  mockSpeakingJobRunning,
+  sweepSpeakingQueue,
+} from "./speaking-grading";
 import { createSupabaseAdminClient } from "./supabase-admin";
 import { createSupabaseServerClient } from "./supabase-server";
 import { USER_UPLOADS_BUCKET, mockUploadBytes } from "./uploads";
@@ -44,7 +57,7 @@ export type SubmissionGrading = { job: GradingJobView | null; result: GradingRes
 
 // ---- Mock store (Playwright) ----
 
-type MockJob = GradingJob & GradingJobView & { createdAt: number; startedAt: number | null };
+type MockJob = WritingJob & GradingJobView & { createdAt: number; startedAt: number | null };
 type MockResult = GradingResultView & { jobId: string; userId: string };
 const globalStore = globalThis as typeof globalThis & {
   __mockGradingJobs?: Map<string, MockJob>;
@@ -82,6 +95,7 @@ async function jobsTodayFor(userId: string): Promise<number> {
     .from("grading_jobs")
     .select("id", { count: "exact", head: true })
     .eq("user_id", userId)
+    .eq("kind", "writing")
     .gte("created_at", since.toISOString());
   if (error) throw new Error(`Could not count grading jobs: ${error.message}`);
   return count ?? 0;
@@ -262,17 +276,25 @@ export async function listGrading(user: AuthUser, submissionIds: string[]): Prom
 
 // ---- Worker (service role) ----
 
-const claimedRow = z.object({ id: z.string(), submission_id: z.string(), user_id: z.string(), tries: z.number() });
+const claimedRow = z.object({
+  id: z.string(),
+  kind: z.enum(["writing", "speaking"]),
+  submission_id: z.string().nullable(),
+  attempt_id: z.string().nullable(),
+  user_id: z.string(),
+  tries: z.number(),
+});
 
 async function claimNextJob(): Promise<GradingJob | null> {
   if (isMockAuthEnabled()) {
     const now = Date.now();
     const jobs = [...mockJobs().values()];
-    if (jobs.some((j) => j.status === "running" && j.startedAt !== null && j.startedAt > now - STUCK_AFTER_MS)) return null;
+    const busy = jobs.some((j) => j.status === "running" && j.startedAt !== null && j.startedAt > now - STUCK_AFTER_MS);
+    if (busy || mockSpeakingJobRunning(now)) return null;
     const next = jobs
       .filter((j) => j.status === "queued" || (j.status === "running" && (j.startedAt ?? 0) <= now - STUCK_AFTER_MS))
       .sort((a, b) => a.createdAt - b.createdAt)[0];
-    if (!next) return null;
+    if (!next) return claimMockSpeakingJob(now);
     Object.assign(next, { status: "running", startedAt: now, tries: next.tries + 1, error: null });
     setMockSubmissionStatus(next.submissionId, "grading");
     return { id: next.id, submissionId: next.submissionId, userId: next.userId, tries: next.tries };
@@ -282,6 +304,10 @@ async function claimNextJob(): Promise<GradingJob | null> {
   if (error) throw new Error(`Could not claim a grading job: ${error.message}`);
   const row = z.array(claimedRow).parse(data)[0];
   if (!row) return null;
+  if (row.kind === "speaking" && row.attempt_id) {
+    return { kind: "speaking", id: row.id, attemptId: row.attempt_id, userId: row.user_id, tries: row.tries };
+  }
+  if (!row.submission_id) throw new Error(`Grading job ${row.id} has no essay`);
   await admin.from("writing_submissions").update({ status: "grading" }).eq("id", row.submission_id);
   return { id: row.id, submissionId: row.submission_id, userId: row.user_id, tries: row.tries };
 }
@@ -325,7 +351,7 @@ const contextRow = z.object({
 });
 const profileRow = z.object({ language: z.enum(LANGUAGES), test_type: z.enum(TEST_TYPES) });
 
-async function loadContext(job: GradingJob): Promise<JobContext | null> {
+async function loadContext(job: WritingJob): Promise<JobContext | null> {
   let essay: z.infer<typeof contextRow> | null = null;
   let profile: z.infer<typeof profileRow> | null = null;
   if (isMockAuthEnabled()) {
@@ -412,7 +438,7 @@ function combinedBand(essays: { taskNo: number; band: number | null }[]): number
   return writingBand(task1, task2);
 }
 
-async function saveResult(job: GradingJob, result: GradedResult): Promise<void> {
+async function saveResult(job: WritingJob, result: GradedResult): Promise<void> {
   const bands = Object.fromEntries(CRITERIA.map((c) => [c, result.grade.criteria[c].band])) as Record<Criterion, number>;
   const provider = result.ownKey ? `${result.provider} (own key)` : result.provider;
   if (isMockAuthEnabled()) {
@@ -452,7 +478,7 @@ async function saveResult(job: GradingJob, result: GradedResult): Promise<void> 
   await updateAttemptBand(job.submissionId);
 }
 
-async function markFailed(job: GradingJob, error: string, lastProvider: string | null): Promise<void> {
+async function markFailed(job: WritingJob, error: string, lastProvider: string | null): Promise<void> {
   if (isMockAuthEnabled()) {
     const stored = mockJobs().get(job.id);
     if (stored) Object.assign(stored, { status: "failed", error, provider: lastProvider });
@@ -474,6 +500,7 @@ export function gradingWorkerDeps(): WorkerDeps {
     chainFor: (ownKey) => (isMockAuthEnabled() ? mockChain() : chainFor(ownKey)),
     saveResult,
     markFailed,
+    gradeSpeaking: gradeSpeakingNow,
     // Logs the provider per essay; keys and essays are never logged.
     log: (line) => console.info(line),
   };
@@ -513,6 +540,7 @@ export async function sweepGradingQueue(): Promise<{ requeued: number; queued: n
     const { data: retried, error } = await admin
       .from("grading_jobs")
       .update({ status: "queued", error: null })
+      .eq("kind", "writing")
       .eq("status", "failed")
       .lt("tries", MAX_AUTO_TRIES)
       .select("submission_id");
@@ -537,5 +565,6 @@ export async function sweepGradingQueue(): Promise<{ requeued: number; queued: n
   for (const [userId, essays] of byUser) {
     queued += (await queueEssays(userId, essays)).queued;
   }
-  return { requeued, queued };
+  const speaking = await sweepSpeakingQueue();
+  return { requeued: requeued + speaking.requeued, queued: queued + speaking.queued };
 }

@@ -3,7 +3,6 @@
 import { useId, useMemo, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { annotateEssay } from "@/lib/grading/annotate";
-import type { WritingGrade } from "@/lib/grading/schema";
 
 type Labels = {
   essayWithErrors: string;
@@ -17,10 +16,19 @@ type Labels = {
   criterionNames: Record<string, string>;
 };
 
-type Props = { essay: string; errors: WritingGrade["errors"]; labels: Labels; taskNo: number };
+type AnnotatedError = { quote: string; correction: string; reason: string; criterion: string };
+
+type Props = {
+  essay: string;
+  errors: AnnotatedError[];
+  labels: Labels;
+  taskNo: number;
+  /** Prefix for ids and test ids; defaults to "task<taskNo>". */
+  idPrefix?: string;
+};
 
 /** The essay with the grader's errors highlighted; tapping one shows the correction and reason. */
-export function AnnotatedEssay({ essay, errors, labels, taskNo }: Props) {
+export function AnnotatedEssay({ essay, errors, labels, taskNo, idPrefix = `task${taskNo}` }: Props) {
   const segments = useMemo(() => annotateEssay(essay, errors.map((e) => e.quote)), [essay, errors]);
   const [active, setActive] = useState<number | null>(null);
   const detailId = useId();
@@ -28,15 +36,15 @@ export function AnnotatedEssay({ essay, errors, labels, taskNo }: Props) {
   const count = labels.errorsCount.replace("{n}", String(errors.length));
 
   return (
-    <section aria-labelledby={`essay-${taskNo}`} className="flex flex-col gap-3">
+    <section aria-labelledby={`essay-${idPrefix}`} className="flex flex-col gap-3">
       <div className="flex flex-wrap items-baseline justify-between gap-2">
-        <h3 id={`essay-${taskNo}`} className="font-semibold">
+        <h3 id={`essay-${idPrefix}`} className="font-semibold">
           {labels.essayWithErrors}
         </h3>
         <p className="text-xs text-muted-foreground">{errors.length ? `${count} · ${labels.essayHint}` : labels.noErrors}</p>
       </div>
 
-      <p className="whitespace-pre-wrap rounded-lg border bg-muted/30 p-3 leading-loose" data-testid={`task${taskNo}-annotated`}>
+      <p className="whitespace-pre-wrap rounded-lg border bg-muted/30 p-3 leading-loose" data-testid={`${idPrefix}-annotated`}>
         {segments.map((segment, i) =>
           segment.errorIndex === undefined ? (
             <span key={i}>{segment.text}</span>
@@ -57,7 +65,7 @@ export function AnnotatedEssay({ essay, errors, labels, taskNo }: Props) {
         )}
       </p>
 
-      <div id={detailId} aria-live="polite" data-testid={`task${taskNo}-error-detail`}>
+      <div id={detailId} aria-live="polite" data-testid={`${idPrefix}-error-detail`}>
         {current && (
           <div className="flex flex-col gap-2 rounded-lg border border-red-300 bg-card p-3 shadow-sm dark:border-red-800">
             <p className="text-sm">

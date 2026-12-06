@@ -3,11 +3,16 @@
 import { useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
 import { Button } from "@/components/ui/button";
+import { retrySpeakingAttemptGrading } from "@/app/attempts/speaking-actions";
 import { retryWritingGrading } from "@/app/attempts/writing-actions";
 
-type Props = { attemptId: string; labels: { retry: string; retrying: string; retryFailed: string } };
+type Props = {
+  attemptId: string;
+  skill?: "writing" | "speaking";
+  labels: { retry: string; retrying: string; retryFailed: string };
+};
 
-export function RetryGradingButton({ attemptId, labels }: Props) {
+export function RetryGradingButton({ attemptId, skill = "writing", labels }: Props) {
   const router = useRouter();
   const [pending, startTransition] = useTransition();
   const [failed, setFailed] = useState(false);
@@ -20,7 +25,8 @@ export function RetryGradingButton({ attemptId, labels }: Props) {
         disabled={pending}
         onClick={() =>
           startTransition(async () => {
-            const result = await retryWritingGrading({ attemptId });
+            const retry = skill === "speaking" ? retrySpeakingAttemptGrading : retryWritingGrading;
+            const result = await retry({ attemptId });
             setFailed(!result.ok);
             router.refresh();
           })
