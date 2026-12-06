@@ -139,7 +139,7 @@ function outcome(over: Partial<EssayOutcome>): EssayOutcome {
 
 describe("report", () => {
   it("summarises error, accuracy within ±0.5, invalid JSON and time", () => {
-    const summary = summarize("gemini", "gemini-2.5-flash", [
+    const summary = summarize("gemini", "gemini-3.5-flash", [
       outcome({ absError: 0, ms: 2000 }),
       outcome({ absError: 0.5, ms: 4000, replies: 2, invalidReplies: 1 }),
       outcome({ absError: 1.5, ms: 3000 }),
@@ -147,7 +147,7 @@ describe("report", () => {
     ]);
     expect(summary).toEqual({
       provider: "gemini",
-      model: "gemini-2.5-flash",
+      model: "gemini-3.5-flash",
       essays: 4,
       graded: 3,
       meanAbsError: 0.67,
@@ -169,12 +169,12 @@ describe("report", () => {
 
   it("prints an aligned table", () => {
     const table = formatTable([
-      summarize("gemini", "gemini-2.5-flash", [outcome({ absError: 0.5 })]),
+      summarize("gemini", "gemini-3.5-flash", [outcome({ absError: 0.5 })]),
       summarize("zai", "glm-4.7-flash", [outcome({ band: null, absError: null, replies: 0, failure: "x" })]),
     ]);
     const lines = table.split("\n");
     expect(lines[0]).toMatch(/^Provider\s+Model\s+Graded\s+MAE\s+Within ±0\.5\s+Invalid JSON\s+Avg time$/);
-    expect(lines[2]).toMatch(/^gemini\s+gemini-2\.5-flash\s+1\/1\s+0\.50\s+100\.0%\s+0\.0%\s+2\.0 s$/);
+    expect(lines[2]).toMatch(/^gemini\s+gemini-3\.5-flash\s+1\/1\s+0\.50\s+100\.0%\s+0\.0%\s+2\.0 s$/);
     expect(lines[3]).toMatch(/^zai\s+glm-4\.7-flash\s+0\/1\s+–\s+–\s+–\s+–$/);
     expect(lines[2]?.indexOf("1/1")).toBe(lines[0]?.indexOf("Graded"));
   });
