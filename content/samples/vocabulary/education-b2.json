@@ -1,0 +1,96 @@
+{
+  "kind": "vocabulary",
+  "id": "education-b2",
+  "topic": "education",
+  "level": "B2",
+  "title": "Education: useful words (B2)",
+  "titleBn": "শিক্ষা: দরকারি শব্দ (B2)",
+  "source": "original sample",
+  "published": true,
+  "words": [
+    {
+      "word": "curriculum",
+      "partOfSpeech": "noun",
+      "meaningEn": "the subjects and content taught in a school, college or course",
+      "meaningBn": "পাঠ্যক্রম; একটি স্কুল বা কোর্সে যে বিষয়গুলো পড়ানো হয়",
+      "example": "Many schools have added coding to their curriculum."
+    },
+    {
+      "word": "literacy",
+      "partOfSpeech": "noun",
+      "meaningEn": "the ability to read and write",
+      "meaningBn": "সাক্ষরতা; পড়তে ও লিখতে পারার ক্ষমতা",
+      "example": "Adult literacy has risen sharply in the last twenty years."
+    },
+    {
+      "word": "tuition",
+      "partOfSpeech": "noun",
+      "meaningEn": "teaching, or the money paid for teaching",
+      "meaningBn": "পড়ানো, অথবা পড়ার জন্য দেওয়া বেতন (tuition fee)",
+      "example": "University tuition is free in some European countries."
+    },
+    {
+      "word": "vocational",
+      "partOfSpeech": "adjective",
+      "meaningEn": "giving the skills needed for a particular job",
+      "meaningBn": "বৃত্তিমূলক; কোনো নির্দিষ্ট পেশার দক্ষতা শেখানো হয় এমন",
+      "example": "Vocational courses can lead straight to well-paid work."
+    },
+    {
+      "word": "compulsory",
+      "partOfSpeech": "adjective",
+      "meaningEn": "required by law or a rule",
+      "meaningBn": "বাধ্যতামূলক",
+      "example": "Primary education is compulsory in most countries."
+    },
+    {
+      "word": "rote learning",
+      "partOfSpeech": "noun",
+      "meaningEn": "learning by repeating something until you remember it, without understanding it",
+      "meaningBn": "না বুঝে বারবার পড়ে মুখস্থ করা",
+      "example": "Critics say rote learning does not prepare students for real problems."
+    },
+    {
+      "word": "acquire",
+      "partOfSpeech": "verb",
+      "meaningEn": "to gain knowledge or a skill",
+      "meaningBn": "অর্জন করা (জ্ঞান বা দক্ষতা)",
+      "example": "Children acquire languages more easily than adults."
+    },
+    {
+      "word": "assessment",
+      "partOfSpeech": "noun",
+      "meaningEn": "the process of judging how well someone has learned",
+      "meaningBn": "মূল্যায়ন",
+      "example": "Continuous assessment reduces the pressure of a single final exam."
+    },
+    {
+      "word": "graduate",
+      "partOfSpeech": "noun / verb",
+      "meaningEn": "a person with a university degree; to complete a degree",
+      "meaningBn": "স্নাতক; ডিগ্রি শেষ করা",
+      "example": "Graduates often struggle to find their first job."
+    },
+    {
+      "word": "extracurricular",
+      "partOfSpeech": "adjective",
+      "meaningEn": "done at school but outside normal lessons, such as sport or clubs",
+      "meaningBn": "সহশিক্ষা; ক্লাসের বাইরে স্কুলের কার্যক্রম (খেলা, ক্লাব)",
+      "example": "Extracurricular activities help students build confidence."
+    },
+    {
+      "word": "dropout",
+      "partOfSpeech": "noun",
+      "meaningEn": "a student who leaves school or college before finishing",
+      "meaningBn": "পড়াশোনা শেষ না করে ঝরে পড়া শিক্ষার্থী",
+      "example": "Free school meals have lowered the dropout rate."
+    },
+    {
+      "word": "proficiency",
+      "partOfSpeech": "noun",
+      "meaningEn": "a high level of skill or ability",
+      "meaningBn": "দক্ষতা; ভালো মানের পারদর্শিতা",
+      "example": "The job requires proficiency in English."
+    }
+  ]
+}

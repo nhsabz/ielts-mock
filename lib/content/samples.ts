@@ -2,6 +2,7 @@ import "server-only";
 import { readFileSync, readdirSync } from "node:fs";
 import path from "node:path";
 import { diagnosticSetSchema, isDiagnosticJson, type DiagnosticSet } from "./diagnostic-schema";
+import { isVocabDeckJson, vocabDeckSchema, type VocabDeck } from "./vocab-schema";
 import { contentTestSchema, type ContentSkill, type ContentTest } from "./schema";
 
 /**
@@ -16,12 +17,14 @@ type Sample = { test: ContentTest; dir: string };
 const store = globalThis as typeof globalThis & {
   __samples?: Map<string, Sample>;
   __sampleDiagnostics?: DiagnosticSet[];
+  __sampleDecks?: VocabDeck[];
 };
 
 function loadSamples(): Map<string, Sample> {
   if (store.__samples) return store.__samples;
   const samples = new Map<string, Sample>();
   const diagnostics: DiagnosticSet[] = [];
+  const decks: VocabDeck[] = [];
   const files = readdirSync(SAMPLES_DIR, { recursive: true, encoding: "utf8" }).filter((f) => f.endsWith(".json"));
   for (const file of files) {
     const fullPath = path.join(SAMPLES_DIR, file);
@@ -30,11 +33,16 @@ function loadSamples(): Map<string, Sample> {
       diagnostics.push(diagnosticSetSchema.parse(json));
       continue;
     }
+    if (isVocabDeckJson(json)) {
+      decks.push(vocabDeckSchema.parse(json));
+      continue;
+    }
     const test = contentTestSchema.parse(json);
     samples.set(test.id, { test, dir: path.dirname(fullPath) });
   }
   store.__samples = samples;
   store.__sampleDiagnostics = diagnostics.sort((a, b) => a.id.localeCompare(b.id));
+  store.__sampleDecks = decks.sort((a, b) => a.id.localeCompare(b.id));
   return samples;
 }
 
@@ -42,6 +50,12 @@ function loadSamples(): Map<string, Sample> {
 export function listSampleDiagnosticSets(): DiagnosticSet[] {
   loadSamples();
   return (store.__sampleDiagnostics ?? []).filter((s) => s.published);
+}
+
+/** The committed vocabulary decks (published only). */
+export function listSampleDecks(): VocabDeck[] {
+  loadSamples();
+  return (store.__sampleDecks ?? []).filter((d) => d.published);
 }
 
 export function listSampleTests(skill: ContentSkill): ContentTest[] {

@@ -194,6 +194,25 @@ export async function countPlansToday(user: AuthUser, now = new Date()): Promise
   return count ?? 0;
 }
 
+/** When the user ticked off study tasks (for XP, streaks and goals), from every plan. */
+export async function listDoneTaskTimes(user: AuthUser): Promise<string[]> {
+  if (isMockAuthEnabled()) {
+    return [...mockTasks().values()].flatMap((t) => (t.userId === user.id && t.doneAt ? [t.doneAt] : []));
+  }
+  const supabase = await createSupabaseServerClient();
+  const { data, error } = await supabase
+    .from("study_tasks")
+    .select("done_at")
+    .eq("user_id", user.id)
+    .not("done_at", "is", null)
+    .limit(5000);
+  if (error) throw new Error(`Could not load finished tasks: ${error.message}`);
+  return z
+    .array(z.object({ done_at: z.string() }))
+    .parse(data)
+    .map((r) => new Date(r.done_at).toISOString());
+}
+
 // ---- Writes ----
 
 export async function createPlan(

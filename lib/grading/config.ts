@@ -95,6 +95,12 @@ export function dailyPlanLimit(env: Env = process.env): number {
   return Number.isInteger(value) && value > 0 ? value : 3;
 }
 
+/** New words one user may save per day (UTC). Each new word may need an AI request; cached words are free. */
+export function dailyWordLimit(env: Env = process.env): number {
+  const value = Number(env.WORD_MEANING_DAILY_LIMIT);
+  return Number.isInteger(value) && value > 0 ? value : 40;
+}
+
 /** A Speaking test with less recorded speech than this is not sent for grading. */
 export const MIN_SPEECH_SECONDS = 20;
 

@@ -114,6 +114,25 @@ export async function getLatestDiagnostic(user: AuthUser): Promise<Diagnostic | 
   return data ? toDiagnostic(rowSchema.parse(data)) : null;
 }
 
+/** When the user finished each diagnostic (for XP). */
+export async function listCompletedDiagnosticTimes(user: AuthUser): Promise<string[]> {
+  if (isMockAuthEnabled()) {
+    return [...mockDiagnostics().values()].flatMap((d) => (d.userId === user.id && d.completedAt ? [d.completedAt] : []));
+  }
+  const supabase = await createSupabaseServerClient();
+  const { data, error } = await supabase
+    .from("diagnostics")
+    .select("completed_at")
+    .eq("user_id", user.id)
+    .not("completed_at", "is", null)
+    .limit(1000);
+  if (error) throw new Error(`Could not load diagnostics: ${error.message}`);
+  return z
+    .array(z.object({ completed_at: z.string() }))
+    .parse(data)
+    .map((r) => new Date(r.completed_at).toISOString());
+}
+
 /** The user's unfinished diagnostic that uses this attempt as a section, if any. */
 export async function findOpenDiagnosticForAttempt(user: AuthUser, attemptId: string): Promise<Diagnostic | null> {
   const latest = await getLatestDiagnostic(user);

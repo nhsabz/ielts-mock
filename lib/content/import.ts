@@ -1,5 +1,6 @@
 import path from "node:path";
 import { diagnosticSetSchema, isDiagnosticJson, type DiagnosticSet } from "./diagnostic-schema.ts";
+import { deckCardId, isVocabDeckJson, vocabDeckSchema, type VocabDeck } from "./vocab-schema.ts";
 import { contentTestSchema, mediaPathsOf, type ContentQuestionGroup, type ContentTest } from "./schema.ts";
 import { CONTENT_BUCKET, storagePathFor } from "./storage-paths.ts";
 
@@ -187,6 +188,7 @@ export function contentTypeFor(filePath: string): string {
 
 export type LoadedTest = { file: string; test: ContentTest };
 export type LoadedDiagnostic = { file: string; set: DiagnosticSet };
+export type LoadedDeck = { file: string; deck: VocabDeck };
 export type FileProblem = { file: string; problems: string[] };
 
 function issuesOf(error: { issues: { path: PropertyKey[]; message: string }[] }): string[] {
@@ -197,10 +199,11 @@ function issuesOf(error: { issues: { path: PropertyKey[]; message: string }[] })
 export async function loadContentDir(
   rootDir: string,
   fs: ImportFs,
-): Promise<{ tests: LoadedTest[]; diagnostics: LoadedDiagnostic[]; problems: FileProblem[] }> {
+): Promise<{ tests: LoadedTest[]; diagnostics: LoadedDiagnostic[]; decks: LoadedDeck[]; problems: FileProblem[] }> {
   const files = (await fs.listJsonFiles(rootDir)).sort();
   const tests: LoadedTest[] = [];
   const diagnostics: LoadedDiagnostic[] = [];
+  const decks: LoadedDeck[] = [];
   const problems: FileProblem[] = [];
   const seenIds = new Map<string, string>();
 
@@ -217,6 +220,18 @@ export async function loadContentDir(
       const set = diagnosticSetSchema.safeParse(json);
       if (set.success) diagnostics.push({ file, set: set.data });
       else problems.push({ file, problems: issuesOf(set.error) });
+      continue;
+    }
+
+    if (isVocabDeckJson(json)) {
+      const deck = vocabDeckSchema.safeParse(json);
+      if (!deck.success) problems.push({ file, problems: issuesOf(deck.error) });
+      else if (seenIds.has(`deck:${deck.data.id}`)) {
+        problems.push({ file, problems: [`deck id "${deck.data.id}" is also used by ${seenIds.get(`deck:${deck.data.id}`)}`] });
+      } else {
+        seenIds.set(`deck:${deck.data.id}`, file);
+        decks.push({ file, deck: deck.data });
+      }
       continue;
     }
 
@@ -247,7 +262,7 @@ export async function loadContentDir(
   }
 
   problems.push(...diagnosticProblems(diagnostics, tests));
-  return { tests, diagnostics, problems: problems.sort((a, b) => a.file.localeCompare(b.file)) };
+  return { tests, diagnostics, decks, problems: problems.sort((a, b) => a.file.localeCompare(b.file)) };
 }
 
 /** A diagnostic set must point at Reading and Listening tests imported alongside it. */
@@ -279,6 +294,64 @@ export async function importDiagnosticSet(loaded: LoadedDiagnostic, client: Diag
     .from("diagnostic_sets")
     .upsert({ id: set.id, title: set.title, source: set.source, published: set.published, content: set });
   if (error) throw new Error(`${file}: diagnostic set import failed: ${error.message}`);
+}
+
+type DeckRow = { id: string; topic: string; level: string; title: string; title_bn: string; source: string; published: boolean };
+type CardRow = {
+  id: string;
+  deck_id: string;
+  word: string;
+  part_of_speech: string | null;
+  meaning_en: string;
+  meaning_bn: string;
+  example: string | null;
+  source: string;
+  position: number;
+};
+
+/** The small part of the Supabase client a deck import needs. */
+export type DeckImportClient = {
+  from(table: "vocab_decks"): { upsert(values: DeckRow): Result };
+  from(table: "vocab_cards"): {
+    upsert(values: CardRow[]): Result;
+    delete(): { eq(column: "deck_id", value: string): { not(column: "id", operator: "in", value: string): Result } };
+  };
+};
+
+/** The card rows of a deck, with stable ids. */
+export function deckCardRows(deck: VocabDeck): CardRow[] {
+  return deck.words.map((w, i) => ({
+    id: deckCardId(deck.id, w.word),
+    deck_id: deck.id,
+    word: w.word,
+    part_of_speech: w.partOfSpeech ?? null,
+    meaning_en: w.meaningEn,
+    meaning_bn: w.meaningBn,
+    example: w.example ?? null,
+    source: deck.source,
+    position: i,
+  }));
+}
+
+/** Replaces a deck: upserts its cards (keeping review progress) and removes words no longer in the file. */
+export async function importDeck(loaded: LoadedDeck, client: DeckImportClient): Promise<void> {
+  const { file, deck } = loaded;
+  const deckResult = await client.from("vocab_decks").upsert({
+    id: deck.id,
+    topic: deck.topic,
+    level: deck.level,
+    title: deck.title,
+    title_bn: deck.titleBn,
+    source: deck.source,
+    published: deck.published,
+  });
+  if (deckResult.error) throw new Error(`${file}: deck import failed: ${deckResult.error.message}`);
+  const rows = deckCardRows(deck);
+  const cards = await client.from("vocab_cards").upsert(rows);
+  if (cards.error) throw new Error(`${file}: card import failed: ${cards.error.message}`);
+  const ids = rows.map((r) => `"${r.id.replace(/"/g, "")}"`).join(",");
+  const removed = await client.from("vocab_cards").delete().eq("deck_id", deck.id).not("id", "in", `(${ids})`);
+  if (removed.error) throw new Error(`${file}: removing old cards failed: ${removed.error.message}`);
 }
 
 /** Uploads a test's media and replaces the test in the database. Throws on the first error. */

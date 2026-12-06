@@ -36,6 +36,7 @@ async function ReadingTestScreen({
   return (
     <ReadingTestLoader
       t={t.test}
+      vocabT={t.vocab}
       test={test}
       serverNow={await serverNow()}
       attempt={{

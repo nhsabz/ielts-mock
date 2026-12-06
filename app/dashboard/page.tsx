@@ -7,6 +7,7 @@ import { Suspense } from "react";
 import { TodaysTasks } from "@/components/plan/todays-tasks";
 import { PracticeChart } from "@/components/progress/practice-chart";
 import { ResultsList } from "@/components/progress/results-list";
+import { StreakCard } from "@/components/progress/streak-card";
 import { WeakTypes } from "@/components/progress/weak-types";
 import { SkillCard } from "@/components/skill-card";
 import { Button, buttonVariants } from "@/components/ui/button";
@@ -115,6 +116,8 @@ async function Dashboard() {
         />
         <StatCard label={t.dashboard.examCountdown} value={examCountdownText(profile, today, t)} />
       </section>
+
+      <StreakCard user={user} t={t} now={now} />
 
       <TodaysTasks user={user} t={t} language={profile.language} today={homeDate(now)} />
 

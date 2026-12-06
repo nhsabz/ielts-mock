@@ -32,6 +32,7 @@ export type ReadingAttemptView = {
 
 type Props = {
   t: Dictionary["test"];
+  vocabT: Dictionary["vocab"];
   test: PublicReadingTest;
   attempt: ReadingAttemptView;
   serverNow: number;
@@ -40,7 +41,7 @@ type Props = {
 const TEXT_SIZES = ["text-sm", "text-base", "text-lg", "text-xl"] as const;
 
 /** The computer-delivered style Reading test screen. */
-export function ReadingTest({ t, test, attempt, serverNow }: Props) {
+export function ReadingTest({ t, vocabT, test, attempt, serverNow }: Props) {
   const [initial] = useState(() => readBackup(attempt.id) ?? { answers: attempt.answers, state: attempt.state });
   const [answers, setAnswers] = useState<AttemptAnswers>(initial.answers);
   const [flags, setFlags] = useState<number[]>(initial.state.flags ?? []);
@@ -237,6 +238,8 @@ export function ReadingTest({ t, test, attempt, serverNow }: Props) {
             <PassageView
               key={part}
               t={t}
+              vocabT={vocabT}
+              source={test.id}
               passage={passage}
               passageIndex={part}
               highlights={highlights}
