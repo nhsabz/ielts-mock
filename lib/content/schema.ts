@@ -236,7 +236,8 @@ export const listeningTestSchema = z
     ...baseTest,
     skill: z.literal("listening"),
     durationMin: z.number().int().min(1).max(180).default(30),
-    parts: z.array(listeningPart).length(4),
+    // A full test has 4 parts; a short exercise (one recording, 5-10 questions) has 1.
+    parts: z.array(listeningPart).min(1).max(4),
   })
   .superRefine((test, ctx) => checkNumbering(test.parts, ctx));
 
