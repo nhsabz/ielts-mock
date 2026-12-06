@@ -1,6 +1,7 @@
 import { countWords } from "@/lib/writing/word-count";
 import type { ChatMessage } from "./providers";
 import { SPEAKING_MARKER } from "./prompts/speaking";
+import { STUDY_PLAN_MARKER } from "./prompts/study-plan";
 import { ESSAY_END, ESSAY_START } from "./prompts/writing";
 
 function allText(messages: ChatMessage[]): string {
@@ -48,12 +49,46 @@ function mockSpeakingReply(messages: ChatMessage[]): string {
   });
 }
 
+/** Deterministic study plan: links the first tests and lesson in the catalog, so e2e tests can follow the links. */
+function mockStudyPlanReply(messages: ChatMessage[]): string {
+  const text = allText(messages);
+  const tests = [...text.matchAll(/^test:(\S+) \| (\w+)/gm)].map((m) => ({ id: m[1] ?? "", skill: m[2] ?? "reading" }));
+  const lesson = /^lesson:(\S+) \| (\w+)/m.exec(text);
+  const days = Array.from({ length: 14 }, (_, i) => {
+    const test = tests[i % Math.max(1, tests.length)];
+    return {
+      day: i + 1,
+      tasks: [
+        test
+          ? { title: `Practice test ${i + 1}`, titleBn: `অনুশীলন test ${i + 1}`, skill: test.skill, kind: "test", ref: test.id, minutes: 30 }
+          : { title: `Practice ${i + 1}`, titleBn: `অনুশীলন ${i + 1}`, skill: "reading", kind: "activity", ref: null, minutes: 30 },
+        lesson
+          ? { title: "Read a lesson", titleBn: "একটি lesson পড়ুন", skill: lesson[2], kind: "lesson", ref: lesson[1], minutes: 15 }
+          : { title: "Review new words", titleBn: "নতুন শব্দ দেখুন", skill: "vocabulary", kind: "activity", ref: null, minutes: 15 },
+      ],
+    };
+  });
+  return JSON.stringify({
+    summary: "Test-mode plan summary.",
+    summaryBn: "পরীক্ষামূলক plan-এর সারসংক্ষেপ।",
+    weeks: [1, 2].map((week) => ({
+      week,
+      focus: `Test focus ${week}`,
+      focusBn: `পরীক্ষামূলক focus ${week}`,
+      goals: [`Test goal ${week}`],
+      goalsBn: [`পরীক্ষামূলক লক্ষ্য ${week}`],
+    })),
+    days,
+  });
+}
+
 /**
  * A fake provider for e2e tests (mock auth only): a valid, deterministic reply
  * so the whole grading flow runs without network access or API keys.
  */
 export function mockGradingReply(messages: ChatMessage[]): string {
   if (allText(messages).includes(SPEAKING_MARKER)) return mockSpeakingReply(messages);
+  if (allText(messages).includes(STUDY_PLAN_MARKER)) return mockStudyPlanReply(messages);
   const essay = essayFrom(messages);
   const words = countWords(essay);
   const band = words >= 250 ? 6.5 : words >= 150 ? 6 : words >= 50 ? 5 : 4;

@@ -12,9 +12,10 @@ import {
 
 const SAMPLES = path.join(process.cwd(), "content", "samples");
 
+/** Sample tests (the diagnostic set lives in its own folder and is checked in diagnostic.test.ts). */
 function sampleFiles(): string[] {
   return readdirSync(SAMPLES, { recursive: true, encoding: "utf8" })
-    .filter((file) => file.endsWith(".json"))
+    .filter((file) => file.endsWith(".json") && !file.startsWith(`diagnostic${path.sep}`) && !file.startsWith("diagnostic/"))
     .map((file) => path.join(SAMPLES, file));
 }
 
@@ -70,10 +71,13 @@ describe("contentTestSchema rules", () => {
     expect(issues({ ...reading(), id: "Reading Test 1" })[0]).toMatch(/^id:/);
   });
 
-  it("requires exactly 3 Reading passages", () => {
-    const test = reading();
-    test.passages = test.passages.slice(0, 2);
-    expect(issues(test).some((i) => i.startsWith("passages:"))).toBe(true);
+  it("accepts a short Reading test of 1 passage but not more than 3", () => {
+    const short = reading();
+    short.passages = short.passages.slice(0, 1);
+    expect(issues(short)).toEqual([]);
+    const long = reading();
+    long.passages = [...long.passages, long.passages[0]];
+    expect(issues(long).some((i) => i.startsWith("passages:"))).toBe(true);
   });
 
   it("requires questions numbered 1, 2, 3… across the test", () => {

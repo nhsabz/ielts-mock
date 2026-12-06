@@ -1,5 +1,6 @@
 import { createHash, timingSafeEqual } from "node:crypto";
 import { runGradingWorker, sweepGradingQueue } from "@/lib/db/grading";
+import { sweepStudyPlans } from "@/lib/plan/worker";
 
 // The worker may call slow free-tier models; Vercel Hobby allows up to 60s.
 export const maxDuration = 60;
@@ -13,7 +14,7 @@ function sameSecret(given: string, expected: string): boolean {
 
 /**
  * Scheduled sweep: requeues failed or stuck grading jobs and grades what is
- * queued. Called by Vercel Cron (daily) and GitHub Actions (every 10 minutes)
+ * queued, then writes one waiting study plan. Called by Vercel Cron (daily) and GitHub Actions (every 10 minutes)
  * with "Authorization: Bearer <CRON_SECRET>".
  */
 export async function GET(request: Request) {
@@ -23,6 +24,12 @@ export async function GET(request: Request) {
   if (!sameSecret(header, `Bearer ${secret}`)) return Response.json({ error: "Unauthorized" }, { status: 401 });
 
   const sweep = await sweepGradingQueue();
-  const run = await runGradingWorker({ maxJobs: 5, deadlineMs: 45_000 });
-  return Response.json({ ...sweep, graded: run.outcomes.filter((o) => o === "done").length, failed: run.outcomes.filter((o) => o === "failed").length });
+  const run = await runGradingWorker({ maxJobs: 5, deadlineMs: 40_000 });
+  const plans = await sweepStudyPlans(1);
+  return Response.json({
+    ...sweep,
+    graded: run.outcomes.filter((o) => o === "done").length,
+    failed: run.outcomes.filter((o) => o === "failed").length,
+    ...plans,
+  });
 }

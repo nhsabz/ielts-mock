@@ -227,7 +227,8 @@ export const readingTestSchema = z
     ...baseTest,
     skill: z.literal("reading"),
     durationMin: z.number().int().min(1).max(180).default(60),
-    passages: z.array(readingPassage).length(3),
+    // A full test has 3 passages; a short exercise (used by the diagnostic) has 1 or 2.
+    passages: z.array(readingPassage).min(1).max(3),
   })
   .superRefine((test, ctx) => checkNumbering(test.passages, ctx));
 

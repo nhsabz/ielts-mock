@@ -13,7 +13,14 @@ import { existsSync } from "node:fs";
 import { access, readFile, readdir } from "node:fs/promises";
 import path from "node:path";
 import { createClient } from "@supabase/supabase-js";
-import { importTest, loadContentDir, type ImportClient, type ImportFs } from "../lib/content/import.ts";
+import {
+  importDiagnosticSet,
+  importTest,
+  loadContentDir,
+  type DiagnosticImportClient,
+  type ImportClient,
+  type ImportFs,
+} from "../lib/content/import.ts";
 
 const nodeFs: ImportFs = {
   async listJsonFiles(rootDir) {
@@ -53,12 +60,14 @@ async function main() {
     process.exit(1);
   }
 
-  const { tests, problems } = await loadContentDir(dir, nodeFs);
+  const { tests, diagnostics, problems } = await loadContentDir(dir, nodeFs);
   for (const { file, problems: list } of problems) {
     console.error(`✗ ${file}`);
     for (const problem of list) console.error(`    ${problem}`);
   }
-  console.log(`${tests.length} valid test(s), ${problems.length} file(s) with problems in ${dir}.`);
+  console.log(
+    `${tests.length} valid test(s), ${diagnostics.length} diagnostic set(s), ${problems.length} file(s) with problems in ${dir}.`,
+  );
 
   if (problems.length > 0) {
     console.error("Nothing was imported. Fix the problems above and run again.");
@@ -81,7 +90,12 @@ async function main() {
     await importTest(loaded, client, nodeFs);
     console.log(`✓ ${loaded.test.id} (${loaded.test.skill}) from ${loaded.file}`);
   }
-  console.log(`Imported ${tests.length} test(s).`);
+  // Sets reference tests by id, so they go in after the tests.
+  for (const loaded of diagnostics) {
+    await importDiagnosticSet(loaded, client as unknown as DiagnosticImportClient);
+    console.log(`✓ ${loaded.set.id} (diagnostic) from ${loaded.file}`);
+  }
+  console.log(`Imported ${tests.length} test(s) and ${diagnostics.length} diagnostic set(s).`);
 }
 
 main().catch((error: unknown) => {

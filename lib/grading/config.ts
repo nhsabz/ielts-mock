@@ -89,6 +89,12 @@ export function dailySpeakingLimit(env: Env = process.env): number {
   return Number.isInteger(value) && value > 0 ? value : 5;
 }
 
+/** Study plans one user may ask for per day (UTC). Each one is a long AI request. */
+export function dailyPlanLimit(env: Env = process.env): number {
+  const value = Number(env.STUDY_PLAN_DAILY_LIMIT);
+  return Number.isInteger(value) && value > 0 ? value : 3;
+}
+
 /** A Speaking test with less recorded speech than this is not sent for grading. */
 export const MIN_SPEECH_SECONDS = 20;
 

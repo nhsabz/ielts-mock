@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { notFound, redirect } from "next/navigation";
 import { Suspense } from "react";
+import { ContinueDiagnosticBanner } from "@/components/diagnostic/continue-banner";
 import { ScoredResult } from "@/components/results/scored-result";
 import { SpeakingResult } from "@/components/results/speaking-result";
 import { WritingResult } from "@/components/results/writing-result";
@@ -29,11 +30,19 @@ export const metadata: Metadata = { title: "Your result" };
 export default function ResultPage({ params }: PageProps<"/results/[attemptId]">) {
   return (
     <main className="mx-auto flex w-full max-w-3xl flex-1 flex-col gap-6 px-4 py-8">
+      <Suspense fallback={null}>
+        <DiagnosticBanner params={params} />
+      </Suspense>
       <Suspense fallback={<p className="text-muted-foreground">…</p>}>
         <Result params={params} />
       </Suspense>
     </main>
   );
+}
+
+async function DiagnosticBanner({ params }: Pick<PageProps<"/results/[attemptId]">, "params">) {
+  const { attemptId } = await params;
+  return <ContinueDiagnosticBanner attemptId={attemptId} />;
 }
 
 async function Result({ params }: Pick<PageProps<"/results/[attemptId]">, "params">) {
