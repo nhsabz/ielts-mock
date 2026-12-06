@@ -232,6 +232,8 @@ export const bn: Dictionary = {
     textSize: "লেখার আকার",
     smaller: "লেখা ছোট করুন",
     larger: "লেখা বড় করুন",
+    fullScreen: "Full screen করুন",
+    exitFullScreen: "Full screen বন্ধ করুন",
     tools: "Passage-এর tools",
     highlight: "Highlight",
     clearHighlights: "Highlight মুছুন",

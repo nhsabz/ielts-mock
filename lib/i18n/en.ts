@@ -230,6 +230,8 @@ export const en = {
     textSize: "Text size",
     smaller: "Smaller text",
     larger: "Larger text",
+    fullScreen: "Full screen",
+    exitFullScreen: "Exit full screen",
     tools: "Passage tools",
     highlight: "Highlight",
     clearHighlights: "Clear highlights",

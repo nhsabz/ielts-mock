@@ -30,6 +30,12 @@ test("student takes a Reading practice test and sees the marked result", async (
   };
   await showQuestions();
 
+  const fullScreen = page.getByRole("button", { name: "Full screen" });
+  await fullScreen.click();
+  await expect(page.getByRole("button", { name: "Exit full screen" })).toHaveAttribute("aria-pressed", "true");
+  await page.getByRole("button", { name: "Exit full screen" }).click();
+  await expect(fullScreen).toHaveAttribute("aria-pressed", "false");
+
   await page.locator('[data-question="1"]').getByRole("radio", { name: "TRUE" }).check();
   await page.getByLabel("Answer to question 4").fill("Compost ");
   await page.locator('[data-question="2"]').getByRole("button", { name: /Flag for review/ }).click();
