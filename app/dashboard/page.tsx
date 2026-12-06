@@ -4,6 +4,7 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 import { connection } from "next/server";
 import { Suspense } from "react";
+import { TodaysTasks } from "@/components/plan/todays-tasks";
 import { PracticeChart } from "@/components/progress/practice-chart";
 import { ResultsList } from "@/components/progress/results-list";
 import { WeakTypes } from "@/components/progress/weak-types";
@@ -17,7 +18,7 @@ import { getProfile } from "@/lib/db/profiles";
 import { loadReportRows } from "@/lib/db/reports";
 import { format, getDictionary, type Dictionary } from "@/lib/i18n";
 import type { Profile } from "@/lib/profile/schema";
-import { latestBands, overallEstimate, practiceMinutes, weakQuestionTypes } from "@/lib/reports/summary";
+import { homeDate, latestBands, overallEstimate, practiceMinutes, weakQuestionTypes } from "@/lib/reports/summary";
 import { SKILLS } from "@/lib/skills";
 import { signOut } from "./actions";
 
@@ -65,7 +66,10 @@ async function Dashboard() {
         <h1 className="text-2xl font-bold tracking-tight">
           {name ? format(t.dashboard.greeting, { name }) : t.dashboard.greetingNoName}
         </h1>
-        <div className="flex items-center gap-1">
+        <div className="flex flex-wrap items-center gap-1">
+          <Link href="/plan" className={buttonVariants({ variant: "ghost" })}>
+            {t.plan.link}
+          </Link>
           <Link href="/reports" className={buttonVariants({ variant: "ghost" })}>
             {t.reports.link}
           </Link>
@@ -111,6 +115,8 @@ async function Dashboard() {
         />
         <StatCard label={t.dashboard.examCountdown} value={examCountdownText(profile, today, t)} />
       </section>
+
+      <TodaysTasks user={user} t={t} language={profile.language} today={homeDate(now)} />
 
       <section aria-labelledby="skills-heading" className="flex flex-col gap-4">
         <h2 id="skills-heading" className="text-lg font-semibold">

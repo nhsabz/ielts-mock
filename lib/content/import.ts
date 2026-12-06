@@ -1,4 +1,5 @@
 import path from "node:path";
+import { diagnosticSetSchema, isDiagnosticJson, type DiagnosticSet } from "./diagnostic-schema.ts";
 import { contentTestSchema, mediaPathsOf, type ContentQuestionGroup, type ContentTest } from "./schema.ts";
 import { CONTENT_BUCKET, storagePathFor } from "./storage-paths.ts";
 
@@ -185,15 +186,21 @@ export function contentTypeFor(filePath: string): string {
 }
 
 export type LoadedTest = { file: string; test: ContentTest };
+export type LoadedDiagnostic = { file: string; set: DiagnosticSet };
 export type FileProblem = { file: string; problems: string[] };
+
+function issuesOf(error: { issues: { path: PropertyKey[]; message: string }[] }): string[] {
+  return error.issues.map((issue) => `${issue.path.join(".") || "(root)"}: ${issue.message}`);
+}
 
 /** Reads and validates every JSON file under rootDir, including that its media files exist. */
 export async function loadContentDir(
   rootDir: string,
   fs: ImportFs,
-): Promise<{ tests: LoadedTest[]; problems: FileProblem[] }> {
+): Promise<{ tests: LoadedTest[]; diagnostics: LoadedDiagnostic[]; problems: FileProblem[] }> {
   const files = (await fs.listJsonFiles(rootDir)).sort();
   const tests: LoadedTest[] = [];
+  const diagnostics: LoadedDiagnostic[] = [];
   const problems: FileProblem[] = [];
   const seenIds = new Map<string, string>();
 
@@ -206,12 +213,16 @@ export async function loadContentDir(
       continue;
     }
 
+    if (isDiagnosticJson(json)) {
+      const set = diagnosticSetSchema.safeParse(json);
+      if (set.success) diagnostics.push({ file, set: set.data });
+      else problems.push({ file, problems: issuesOf(set.error) });
+      continue;
+    }
+
     const parsed = contentTestSchema.safeParse(json);
     if (!parsed.success) {
-      problems.push({
-        file,
-        problems: parsed.error.issues.map((issue) => `${issue.path.join(".") || "(root)"}: ${issue.message}`),
-      });
+      problems.push({ file, problems: issuesOf(parsed.error) });
       continue;
     }
 
@@ -235,7 +246,39 @@ export async function loadContentDir(
     }
   }
 
-  return { tests, problems };
+  problems.push(...diagnosticProblems(diagnostics, tests));
+  return { tests, diagnostics, problems: problems.sort((a, b) => a.file.localeCompare(b.file)) };
+}
+
+/** A diagnostic set must point at Reading and Listening tests imported alongside it. */
+function diagnosticProblems(diagnostics: LoadedDiagnostic[], tests: LoadedTest[]): FileProblem[] {
+  const skillOf = new Map(tests.map(({ test }) => [test.id, test.skill]));
+  const problems: FileProblem[] = [];
+  for (const { file, set } of diagnostics) {
+    const list: string[] = [];
+    for (const skill of ["reading", "listening"] as const) {
+      const id = set[skill].testId;
+      if (skillOf.get(id) !== skill) list.push(`${skill}.testId: no ${skill} test with id "${id}" in this folder`);
+    }
+    if (list.length > 0) problems.push({ file, problems: list });
+  }
+  return problems;
+}
+
+/** The small part of the Supabase client a diagnostic set import needs. */
+export type DiagnosticImportClient = {
+  from(table: "diagnostic_sets"): {
+    upsert(values: { id: string; title: string; source: string; published: boolean; content: DiagnosticSet }): Result;
+  };
+};
+
+/** Replaces a diagnostic set in the database. Throws on error. */
+export async function importDiagnosticSet(loaded: LoadedDiagnostic, client: DiagnosticImportClient): Promise<void> {
+  const { file, set } = loaded;
+  const { error } = await client
+    .from("diagnostic_sets")
+    .upsert({ id: set.id, title: set.title, source: set.source, published: set.published, content: set });
+  if (error) throw new Error(`${file}: diagnostic set import failed: ${error.message}`);
 }
 
 /** Uploads a test's media and replaces the test in the database. Throws on the first error. */

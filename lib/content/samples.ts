@@ -1,6 +1,7 @@
 import "server-only";
 import { readFileSync, readdirSync } from "node:fs";
 import path from "node:path";
+import { diagnosticSetSchema, isDiagnosticJson, type DiagnosticSet } from "./diagnostic-schema";
 import { contentTestSchema, type ContentSkill, type ContentTest } from "./schema";
 
 /**
@@ -12,19 +13,35 @@ export const SAMPLES_DIR = path.join(process.cwd(), "content", "samples");
 
 type Sample = { test: ContentTest; dir: string };
 
-const store = globalThis as typeof globalThis & { __samples?: Map<string, Sample> };
+const store = globalThis as typeof globalThis & {
+  __samples?: Map<string, Sample>;
+  __sampleDiagnostics?: DiagnosticSet[];
+};
 
 function loadSamples(): Map<string, Sample> {
   if (store.__samples) return store.__samples;
   const samples = new Map<string, Sample>();
+  const diagnostics: DiagnosticSet[] = [];
   const files = readdirSync(SAMPLES_DIR, { recursive: true, encoding: "utf8" }).filter((f) => f.endsWith(".json"));
   for (const file of files) {
     const fullPath = path.join(SAMPLES_DIR, file);
-    const test = contentTestSchema.parse(JSON.parse(readFileSync(fullPath, "utf8")));
+    const json: unknown = JSON.parse(readFileSync(fullPath, "utf8"));
+    if (isDiagnosticJson(json)) {
+      diagnostics.push(diagnosticSetSchema.parse(json));
+      continue;
+    }
+    const test = contentTestSchema.parse(json);
     samples.set(test.id, { test, dir: path.dirname(fullPath) });
   }
   store.__samples = samples;
+  store.__sampleDiagnostics = diagnostics.sort((a, b) => a.id.localeCompare(b.id));
   return samples;
+}
+
+/** The committed diagnostic sets (published only). */
+export function listSampleDiagnosticSets(): DiagnosticSet[] {
+  loadSamples();
+  return (store.__sampleDiagnostics ?? []).filter((s) => s.published);
 }
 
 export function listSampleTests(skill: ContentSkill): ContentTest[] {

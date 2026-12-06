@@ -1,0 +1,149 @@
+{
+  "kind": "diagnostic",
+  "id": "diagnostic-sample",
+  "title": "Sample diagnostic",
+  "source": "original sample",
+  "grammar": [
+    {
+      "number": 1,
+      "area": "grammar",
+      "text": "By the time the lecture started, most of the students ________ their seats.",
+      "options": [
+        { "key": "A", "text": "take" },
+        { "key": "B", "text": "had taken" },
+        { "key": "C", "text": "have taken" },
+        { "key": "D", "text": "were take" }
+      ],
+      "answer": "B",
+      "explanation": "One past action finished before another past action, so use the past perfect: had taken."
+    },
+    {
+      "number": 2,
+      "area": "grammar",
+      "text": "If governments ________ more in public transport, traffic in big cities would fall.",
+      "options": [
+        { "key": "A", "text": "invest" },
+        { "key": "B", "text": "will invest" },
+        { "key": "C", "text": "invested" },
+        { "key": "D", "text": "have invested" }
+      ],
+      "answer": "C",
+      "explanation": "A second conditional (imagined present or future) uses if + past simple, then would + verb."
+    },
+    {
+      "number": 3,
+      "area": "grammar",
+      "text": "The number of people who work from home ________ risen sharply since 2020.",
+      "options": [
+        { "key": "A", "text": "has" },
+        { "key": "B", "text": "have" },
+        { "key": "C", "text": "are" },
+        { "key": "D", "text": "is" }
+      ],
+      "answer": "A",
+      "explanation": "The subject is \"the number\" (singular), and \"since 2020\" needs the present perfect: has risen."
+    },
+    {
+      "number": 4,
+      "area": "grammar",
+      "text": "________ the heavy rain, the match went ahead as planned.",
+      "options": [
+        { "key": "A", "text": "Although" },
+        { "key": "B", "text": "Despite" },
+        { "key": "C", "text": "Because" },
+        { "key": "D", "text": "However" }
+      ],
+      "answer": "B",
+      "explanation": "\"Despite\" is followed by a noun phrase (the heavy rain); \"although\" needs a full clause."
+    },
+    {
+      "number": 5,
+      "area": "grammar",
+      "text": "The new library, ________ opened last year, is already too small.",
+      "options": [
+        { "key": "A", "text": "that" },
+        { "key": "B", "text": "what" },
+        { "key": "C", "text": "which" },
+        { "key": "D", "text": "where" }
+      ],
+      "answer": "C",
+      "explanation": "A non-defining relative clause (between commas) about a thing uses \"which\", never \"that\"."
+    },
+    {
+      "number": 6,
+      "area": "vocabulary",
+      "text": "The government plans to ________ a new tax on sugary drinks.",
+      "options": [
+        { "key": "A", "text": "impose" },
+        { "key": "B", "text": "oppose" },
+        { "key": "C", "text": "expose" },
+        { "key": "D", "text": "propose to" }
+      ],
+      "answer": "A",
+      "explanation": "We \"impose\" a tax, rule or limit: we make people accept it."
+    },
+    {
+      "number": 7,
+      "area": "vocabulary",
+      "text": "Regular exercise has a ________ effect on mental health.",
+      "options": [
+        { "key": "A", "text": "benefit" },
+        { "key": "B", "text": "beneficial" },
+        { "key": "C", "text": "beneficially" },
+        { "key": "D", "text": "benefited" }
+      ],
+      "answer": "B",
+      "explanation": "Before a noun (effect) we need an adjective: beneficial."
+    },
+    {
+      "number": 8,
+      "area": "vocabulary",
+      "text": "Sales rose steadily and then ________ at around 500 units a month.",
+      "options": [
+        { "key": "A", "text": "levelled off" },
+        { "key": "B", "text": "took off" },
+        { "key": "C", "text": "fell out" },
+        { "key": "D", "text": "set off" }
+      ],
+      "answer": "A",
+      "explanation": "\"Level off\" means stop rising or falling and stay about the same, common in Task 1 reports."
+    },
+    {
+      "number": 9,
+      "area": "vocabulary",
+      "text": "Many young people find it hard to strike a ________ between study and part-time work.",
+      "options": [
+        { "key": "A", "text": "weight" },
+        { "key": "B", "text": "balance" },
+        { "key": "C", "text": "deal" },
+        { "key": "D", "text": "match" }
+      ],
+      "answer": "B",
+      "explanation": "\"Strike a balance (between A and B)\" is a fixed collocation."
+    },
+    {
+      "number": 10,
+      "area": "vocabulary",
+      "text": "The report ________ that air pollution causes millions of early deaths each year.",
+      "options": [
+        { "key": "A", "text": "argues" },
+        { "key": "B", "text": "says about" },
+        { "key": "C", "text": "tells" },
+        { "key": "D", "text": "discusses about" }
+      ],
+      "answer": "A",
+      "explanation": "\"Argue that…\" reports a claim. \"Tell\" needs a person after it, and \"discuss\" takes no \"about\"."
+    }
+  ],
+  "reading": { "testId": "reading-sample-1" },
+  "listening": { "testId": "listening-sample-1" },
+  "writing": {
+    "prompt": "Some people think that children should start learning a foreign language at primary school. Others believe it is better to wait until secondary school. Discuss both views and give your own opinion.",
+    "minutes": 10
+  },
+  "speaking": {
+    "topic": "Describe a skill you would like to learn in the future.",
+    "bullets": ["what the skill is", "how you would learn it", "how long it would take"],
+    "finalLine": "and explain why you would like to learn this skill."
+  }
+}
