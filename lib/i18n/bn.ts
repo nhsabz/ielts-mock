@@ -67,7 +67,7 @@ export const bn: Dictionary = {
   },
   skills: {
     reading: { name: "Reading", description: "৩টি passage, ৪০টি প্রশ্ন, ৬০ মিনিট।" },
-    listening: { name: "Listening", description: "৪টি part, ৪০টি প্রশ্ন, প্রায় ৩০ মিনিট।" },
+    listening: { name: "Listening", description: "পূর্ণ test আর ছোট exercise, audio সহ।" },
     writing: { name: "Writing", description: "Task 1 ও Task 2, AI band feedback সহ।" },
     speaking: { name: "Speaking", description: "Part 1, 2 ও 3, AI feedback সহ।" },
     comingSoon: "এই skill-এর practice test শীঘ্রই আসছে।",
@@ -103,7 +103,7 @@ export const bn: Dictionary = {
       "আপনার উত্তর কয়েক সেকেন্ড পরপর নিজে থেকে save হয়।",
     ],
     listeningInstructions: [
-      "৪টি part আর ৪০টি প্রশ্ন আছে, ক্রম অনুযায়ী নম্বর দেওয়া।",
+      "পূর্ণ test-এ ৪টি part আর ৪০টি প্রশ্ন থাকে; ছোট exercise-এ একটি recording থাকে। প্রশ্নগুলো ক্রম অনুযায়ী নম্বর দেওয়া।",
       "Recording শুরুর আগে প্রতিটি part-এর প্রশ্ন পড়ে নিন।",
       "উত্তর বক্সে লিখুন। বানান গুরুত্বপূর্ণ, কিন্তু capital letter নয়।",
       "আপনার উত্তর কয়েক সেকেন্ড পরপর নিজে থেকে save হয়।",

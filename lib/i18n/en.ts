@@ -65,7 +65,7 @@ export const en = {
   },
   skills: {
     reading: { name: "Reading", description: "3 passages, 40 questions, 60 minutes." },
-    listening: { name: "Listening", description: "4 parts, 40 questions, about 30 minutes." },
+    listening: { name: "Listening", description: "Full tests and short exercises, with audio." },
     writing: { name: "Writing", description: "Task 1 and Task 2 with AI band feedback." },
     speaking: { name: "Speaking", description: "Parts 1, 2 and 3 with AI feedback." },
     comingSoon: "Practice tests for this skill are coming soon.",
@@ -101,7 +101,7 @@ export const en = {
       "Your answers are saved automatically every few seconds.",
     ],
     listeningInstructions: [
-      "There are 4 parts and 40 questions, numbered in order.",
+      "A full test has 4 parts and 40 questions; a short exercise has one recording. Questions are numbered in order.",
       "Read the questions for each part before the recording starts.",
       "Write answers in the boxes. Spelling counts; capital letters don't.",
       "Your answers are saved automatically every few seconds.",

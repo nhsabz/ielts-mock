@@ -94,6 +94,14 @@ describe("contentTestSchema rules", () => {
     expect(issues(test).join()).toMatch(/word limit/);
   });
 
+  it("accepts a one-part Listening exercise but not more than 4 parts", () => {
+    const test = readSample("listening-sample-1.json") as { parts: { groups: { questions: { number: number }[] }[] }[] };
+    const exercise = { ...test, parts: test.parts.slice(0, 1) };
+    expect(contentTestSchema.safeParse(exercise).success).toBe(true);
+    const tooMany = { ...test, parts: [...test.parts, test.parts[3]] };
+    expect(contentTestSchema.safeParse(tooMany).success).toBe(false);
+  });
+
   it("rejects an accepted answer that breaks its own word limit", () => {
     const test = reading();
     const group = test.passages[0].groups[1];
