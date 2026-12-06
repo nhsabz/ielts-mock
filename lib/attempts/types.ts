@@ -23,6 +23,17 @@ export const attemptStateSchema = z.object({
   /** Highlights per "passage:paragraph" key, as [start, end) character ranges. */
   highlights: z.record(z.string().regex(/^\d+:\d+$/), z.array(highlightRange).max(200)).optional(),
   notes: z.string().max(5_000).optional(),
+  /**
+   * Listening exam audio: the part playing (0-3), how far into it, and when
+   * the final review ends. Lets a reload carry on instead of replaying.
+   */
+  listening: z
+    .object({
+      part: z.number().int().min(0).max(4),
+      position: z.number().min(0).max(36_000),
+      reviewEndsAt: z.iso.datetime().optional(),
+    })
+    .optional(),
   /** The student's own question, for Writing "custom question" attempts. */
   custom: z
     .object({

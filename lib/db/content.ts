@@ -4,10 +4,12 @@ import { isMockAuthEnabled } from "@/lib/auth/mock-mode";
 import { CONTENT_BUCKET } from "@/lib/content/import";
 import {
   fixedOptionsFor,
+  toPublicListeningTest,
   toPublicReadingTest,
   toPublicWritingTest,
   toSummary,
   type PublicGroup,
+  type PublicListeningTest,
   type PublicReadingTest,
   type PublicWritingTest,
   type TestSummary,
@@ -59,6 +61,7 @@ const partRowSchema = z.object({
   title: z.string().nullable(),
   passage_text: z.string().nullable(),
   prompt: z.string().nullable(),
+  audio_path: z.string().nullable(),
   image_path: z.string().nullable(),
   min_words: z.number().nullable(),
   question_groups: z.array(groupRowSchema),
@@ -66,7 +69,7 @@ const partRowSchema = z.object({
 
 const TEST_COLUMNS = "id, skill, type, title, difficulty, source, duration_min";
 const PART_COLUMNS =
-  "part_no, title, passage_text, prompt, image_path, min_words, question_groups(position, type, instructions, word_limit, options, choose, image_path, context, questions(number, text, options))";
+  "part_no, title, passage_text, audio_path, prompt, image_path, min_words, question_groups(position, type, instructions, word_limit, options, choose, image_path, context, questions(number, text, options))";
 
 function summaryFromRow(row: z.infer<typeof testRowSchema>): TestSummary {
   return {
@@ -104,7 +107,7 @@ async function loadTestWithParts(id: string, skill: ContentSkill) {
   const parts = [...row.test_parts].sort((a, b) => a.part_no - b.part_no);
   for (const part of parts) part.question_groups.sort((a, b) => a.position - b.position);
 
-  const imagePaths = parts.flatMap((p) => [p.image_path, ...p.question_groups.map((g) => g.image_path)]);
+  const imagePaths = parts.flatMap((p) => [p.audio_path, p.image_path, ...p.question_groups.map((g) => g.image_path)]);
   const wanted = [...new Set(imagePaths.filter((p): p is string => Boolean(p)))];
   const urls = new Map<string, string>();
   if (wanted.length > 0) {
@@ -127,21 +130,7 @@ export async function getReadingTest(id: string): Promise<PublicReadingTest | nu
   const passages = parts.map((p) => ({
     title: p.title ?? "",
     text: p.passage_text ?? "",
-    groups: p.question_groups.map(
-      (g): PublicGroup => ({
-        type: g.type,
-        mode: answerModeFor(g.type, Boolean(g.options)),
-        instructions: g.instructions,
-        wordLimit: g.word_limit ?? undefined,
-        options: g.options ?? fixedOptionsFor(g.type),
-        choose: g.choose ?? undefined,
-        imageUrl: urlFor(g.image_path),
-        context: g.context ?? undefined,
-        questions: [...g.questions]
-          .sort((a, b) => a.number - b.number)
-          .map((q) => ({ number: q.number, text: q.text, options: q.options ?? undefined })),
-      }),
-    ),
+    groups: p.question_groups.map((g) => publicGroupFromRow(g, urlFor)),
   }));
   return {
     ...summaryFromRow(row),
@@ -149,6 +138,45 @@ export async function getReadingTest(id: string): Promise<PublicReadingTest | nu
     totalQuestions: passages.reduce((n, p) => n + p.groups.reduce((m, g) => m + g.questions.length, 0), 0),
     passages,
   };
+}
+
+export async function getListeningTest(id: string): Promise<PublicListeningTest | null> {
+  if (isMockAuthEnabled()) {
+    const test = getSampleTest(id);
+    return test?.skill === "listening" ? toPublicListeningTest(test, (p) => sampleMediaUrl(id, p)) : null;
+  }
+  const loaded = await loadTestWithParts(id, "listening");
+  if (!loaded) return null;
+  const { row, parts, urlFor } = loaded;
+  const listeningParts = parts.map((p) => ({
+    audioUrl: urlFor(p.audio_path) ?? "",
+    groups: p.question_groups.map((g) => publicGroupFromRow(g, urlFor)),
+  }));
+  return {
+    ...summaryFromRow(row),
+    skill: "listening",
+    totalQuestions: listeningParts.reduce((n, p) => n + p.groups.reduce((m, g) => m + g.questions.length, 0), 0),
+    parts: listeningParts,
+  };
+}
+
+/**
+ * Listening transcripts, one per part. Users can't read this column, so only
+ * call this for an attempt the user has already submitted.
+ */
+export async function getListeningTranscripts(testId: string): Promise<string[]> {
+  if (isMockAuthEnabled()) {
+    const test = getSampleTest(testId);
+    return test?.skill === "listening" ? test.parts.map((p) => p.transcript ?? "") : [];
+  }
+  const admin = createSupabaseAdminClient();
+  const { data, error } = await admin.from("test_parts").select("part_no, transcript").eq("test_id", testId);
+  if (error) return [];
+  return z
+    .array(z.object({ part_no: z.number(), transcript: z.string().nullable() }))
+    .parse(data)
+    .sort((a, b) => a.part_no - b.part_no)
+    .map((row) => row.transcript ?? "");
 }
 
 export async function getWritingTest(id: string): Promise<PublicWritingTest | null> {
@@ -169,6 +197,25 @@ export async function getWritingTest(id: string): Promise<PublicWritingTest | nu
     };
   };
   return { ...summaryFromRow(row), skill: "writing", task1: task(1, 150), task2: task(2, 250) };
+}
+
+function publicGroupFromRow(
+  g: z.infer<typeof groupRowSchema>,
+  urlFor: (path: string | null) => string | undefined,
+): PublicGroup {
+  return {
+    type: g.type,
+    mode: answerModeFor(g.type, Boolean(g.options)),
+    instructions: g.instructions,
+    wordLimit: g.word_limit ?? undefined,
+    options: g.options ?? fixedOptionsFor(g.type),
+    choose: g.choose ?? undefined,
+    imageUrl: urlFor(g.image_path),
+    context: g.context ?? undefined,
+    questions: [...g.questions]
+      .sort((a, b) => a.number - b.number)
+      .map((q) => ({ number: q.number, text: q.text, options: q.options ?? undefined })),
+  };
 }
 
 const answerRowSchema = z.object({ number: z.number(), answers: z.array(z.string()) });

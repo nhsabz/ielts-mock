@@ -1,11 +1,18 @@
 import type { Metadata } from "next";
 import { notFound, redirect } from "next/navigation";
 import { Suspense } from "react";
-import { ReadingResult } from "@/components/results/reading-result";
+import { ScoredResult } from "@/components/results/scored-result";
 import { WritingResult } from "@/components/results/writing-result";
 import { requireUser } from "@/lib/auth/require-user";
 import { getOwnAttempt } from "@/lib/db/attempts";
-import { getReadingTest, getWritingModelAnswers, getWritingTest } from "@/lib/db/content";
+import {
+  getListeningTest,
+  getListeningTranscripts,
+  getReadingTest,
+  getWritingModelAnswers,
+  getWritingTest,
+} from "@/lib/db/content";
+import type { PublicGroup } from "@/lib/content/public";
 import { listGrading } from "@/lib/db/grading";
 import { imageUrlFor } from "@/lib/db/uploads";
 import { listWritingSubmissions } from "@/lib/db/writing";
@@ -35,7 +42,29 @@ async function Result({ params }: Pick<PageProps<"/results/[attemptId]">, "param
 
   if (attempt.skill === "reading") {
     const test = attempt.testId ? await getReadingTest(attempt.testId) : null;
-    return <ReadingResult t={t} attempt={attempt} test={test} />;
+    const groups = test?.passages.flatMap((p) => p.groups) ?? [];
+    return (
+      <ScoredResult t={t} attempt={attempt} skill="reading" title={test?.title ?? null} questionText={textByNumber(groups)} />
+    );
+  }
+  if (attempt.skill === "listening") {
+    // Submitted (checked above), so the transcripts may be shown.
+    const [test, transcripts] = await Promise.all([
+      attempt.testId ? getListeningTest(attempt.testId) : null,
+      attempt.testId ? getListeningTranscripts(attempt.testId) : [],
+    ]);
+    const groups = test?.parts.flatMap((p) => p.groups) ?? [];
+    return (
+      <ScoredResult
+        t={t}
+        attempt={attempt}
+        skill="listening"
+        title={test?.title ?? null}
+        questionText={textByNumber(groups)}
+        transcripts={transcripts}
+        audioUrls={test?.parts.map((p) => p.audioUrl) ?? []}
+      />
+    );
   }
   if (attempt.skill === "writing") {
     // The attempt is submitted (checked above), so sample answers may be shown.
@@ -62,6 +91,10 @@ async function Result({ params }: Pick<PageProps<"/results/[attemptId]">, "param
     );
   }
   notFound();
+}
+
+function textByNumber(groups: PublicGroup[]): Map<number, string> {
+  return new Map(groups.flatMap((g) => g.questions.map((q) => [q.number, q.text] as const)));
 }
 
 function testScreenUrl(attempt: { id: string; skill: string; testId: string | null; mode: string }): string {

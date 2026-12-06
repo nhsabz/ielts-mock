@@ -5,13 +5,15 @@ import { z } from "zod";
 import { answersSchema, attemptStateSchema } from "@/lib/attempts/types";
 import { requireUser } from "@/lib/auth/require-user";
 import { createAttempt, finalizeAttempt, getOwnAttempt, listOwnAttempts, saveAttemptProgress } from "@/lib/db/attempts";
-import { getAnswerKey, getReadingTest, getWritingTest } from "@/lib/db/content";
+import { getAnswerKey, getListeningTest, getReadingTest, getWritingTest } from "@/lib/db/content";
 import { scoreAttempt } from "@/lib/scoring/score";
 
+const startSkill = z.enum(["reading", "listening", "writing"]);
+
 const startSchema = z.discriminatedUnion("mode", [
-  z.object({ skill: z.enum(["reading", "writing"]), testId: z.string().min(1).max(80), mode: z.literal("exam") }),
+  z.object({ skill: startSkill, testId: z.string().min(1).max(80), mode: z.literal("exam") }),
   z.object({
-    skill: z.enum(["reading", "writing"]),
+    skill: startSkill,
     testId: z.string().min(1).max(80),
     mode: z.literal("practice"),
     timer: z.enum(["untimed", "timed"]),
@@ -27,7 +29,7 @@ export async function startAttempt(formData: FormData) {
   }
   const input = parsed.data;
 
-  const test = input.skill === "reading" ? await getReadingTest(input.testId) : await getWritingTest(input.testId);
+  const test = await loadTest(input.skill, input.testId);
   if (!test) {
     redirect(`/${input.skill}`);
   }
@@ -39,11 +41,18 @@ export async function startAttempt(formData: FormData) {
       skill: input.skill,
       testId: test.id,
       mode: input.mode,
-      timed: input.mode === "exam" || input.timer === "timed",
+      // A Listening exam is paced by the audio and a 2-minute review, not a fixed countdown.
+      timed: input.mode === "exam" ? input.skill !== "listening" : input.timer === "timed",
       durationMin: test.durationMin,
     }));
 
   redirect(`/${input.skill}/${test.id}/test?attempt=${attemptId}`);
+}
+
+function loadTest(skill: z.infer<typeof startSkill>, testId: string) {
+  if (skill === "reading") return getReadingTest(testId);
+  if (skill === "listening") return getListeningTest(testId);
+  return getWritingTest(testId);
 }
 
 const progressSchema = z.object({
@@ -67,16 +76,25 @@ export type SubmitResult = { ok: false; error: "invalid" | "not_found" | "failed
 
 /** Marks a Reading attempt on the server and opens the result page. */
 export async function submitReadingAttempt(input: unknown): Promise<SubmitResult> {
+  return submitScoredAttempt("reading", input);
+}
+
+/** Marks a Listening attempt on the server and opens the result page. */
+export async function submitListeningAttempt(input: unknown): Promise<SubmitResult> {
+  return submitScoredAttempt("listening", input);
+}
+
+async function submitScoredAttempt(skill: "reading" | "listening", input: unknown): Promise<SubmitResult> {
   const { user } = await requireUser();
   const parsed = progressSchema.safeParse(input);
   if (!parsed.success) return { ok: false, error: "invalid" };
 
   const attempt = await getOwnAttempt(user, parsed.data.attemptId);
-  if (!attempt || attempt.skill !== "reading" || !attempt.testId) return { ok: false, error: "not_found" };
+  if (!attempt || attempt.skill !== skill || !attempt.testId) return { ok: false, error: "not_found" };
   if (attempt.submittedAt) redirect(`/results/${attempt.id}`, RedirectType.replace);
 
   const key = await getAnswerKey(attempt.testId);
-  if (!key) return { ok: false, error: "not_found" };
+  if (!key || key.skill !== skill) return { ok: false, error: "not_found" };
 
   const { rawScore, totalQuestions, band, ...result } = scoreAttempt(key, parsed.data.answers);
   const saved = await finalizeAttempt(user, attempt, {

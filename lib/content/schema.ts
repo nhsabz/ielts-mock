@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { exceedsWordLimit } from "../scoring/check-answer.ts";
 
 /**
  * Zod schemas for test content files (content/samples and content-private).
@@ -145,6 +146,22 @@ const questionGroup = z
 
     if (mode === "text" && !group.wordLimit) {
       ctx.addIssue({ code: "custom", path: ["wordLimit"], message: "Text-answer groups need a word limit" });
+    }
+
+    // An accepted answer longer than the limit could never be marked correct.
+    const limit = group.wordLimit;
+    if (mode === "text" && limit) {
+      group.questions.forEach((q, i) => {
+        for (const answer of q.answers) {
+          if (exceedsWordLimit(answer, limit)) {
+            ctx.addIssue({
+              code: "custom",
+              path: ["questions", i, "answers"],
+              message: `Question ${q.number}: "${answer}" is longer than the word limit, so it could never be marked correct`,
+            });
+          }
+        }
+      });
     }
 
     if (LABELLING_TYPES.has(group.type) && !group.image) {

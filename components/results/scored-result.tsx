@@ -4,7 +4,6 @@ import { Badge } from "@/components/ui/badge";
 import { buttonVariants } from "@/components/ui/button";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import type { Attempt } from "@/lib/attempts/types";
-import type { PublicReadingTest } from "@/lib/content/public";
 import type { QuestionGroupType } from "@/lib/content/schema";
 import { minutesAndSeconds } from "@/lib/dates/format-duration";
 import type { Dictionary } from "@/lib/i18n";
@@ -15,31 +14,36 @@ import { lessonForQuestionType, type Lesson } from "@/lib/study";
 type Props = {
   t: Dictionary;
   attempt: Attempt;
-  test: PublicReadingTest | null;
+  skill: "reading" | "listening";
+  /** Null when the test has since been removed. */
+  title: string | null;
+  questionText: Map<number, string>;
+  /** Listening only: one transcript per part, shown now that the attempt is submitted. */
+  transcripts?: string[];
+  /** Listening only: the recording for each part, to replay next to its transcript. */
+  audioUrls?: string[];
 };
 
 const FOCUS_BELOW = 0.6;
 
-/** Band, score and the three result tabs for a Reading attempt. */
-export function ReadingResult({ t, attempt, test }: Props) {
+/** Band, score and the result tabs for a Reading or Listening attempt. */
+export function ScoredResult({ t, attempt, skill, title, questionText, transcripts = [], audioUrls = [] }: Props) {
   const r = t.results;
   const questions = attempt.result?.questions ?? [];
   const raw = attempt.rawScore ?? 0;
   const total = attempt.totalQuestions ?? questions.length;
   const accuracy = total > 0 ? Math.round((raw / total) * 100) : 0;
   const time = minutesAndSeconds(attempt.timeSpentSec ?? 0);
-  const questionText = new Map(
-    test?.passages.flatMap((p) => p.groups.flatMap((g) => g.questions.map((q) => [q.number, q.text] as const))) ?? [],
-  );
   const modeLabel = attempt.mode === "exam" ? r.exam : attempt.mode === "custom" ? r.custom : r.practice;
   const typeLabel = (type: string) => t.questionTypes[type as QuestionGroupType] ?? type;
-  const partLabel = (key: string) => format(t.test.passage, { n: key });
+  const partLabel = (key: string) => format(skill === "reading" ? t.test.passage : t.test.part, { n: key });
+  const hasTranscripts = transcripts.some((text) => text.trim() !== "");
 
   return (
     <>
       <header className="flex flex-col gap-2">
-        <p className="text-sm font-medium text-muted-foreground">{t.skills.reading.name}</p>
-        <h1 className="text-2xl font-bold tracking-tight">{test?.title ?? r.title}</h1>
+        <p className="text-sm font-medium text-muted-foreground">{t.skills[skill].name}</p>
+        <h1 className="text-2xl font-bold tracking-tight">{title ?? r.title}</h1>
       </header>
 
       <section aria-label={r.title} className="grid grid-cols-2 gap-3 sm:grid-cols-4">
@@ -58,16 +62,17 @@ export function ReadingResult({ t, attempt, test }: Props) {
           <TabsTrigger value="breakdown">{r.breakdown}</TabsTrigger>
           <TabsTrigger value="sheet">{r.answerSheet}</TabsTrigger>
           <TabsTrigger value="review">{r.review}</TabsTrigger>
+          {hasTranscripts && <TabsTrigger value="transcript">{r.transcript}</TabsTrigger>}
         </TabsList>
 
         <TabsContent value="breakdown" className="flex flex-col gap-6">
-          <BreakdownTable t={t} caption={r.byPassage} rows={attempt.result?.byPart ?? []} label={partLabel} />
+          <BreakdownTable t={t} caption={skill === "reading" ? r.byPassage : r.byPart} rows={attempt.result?.byPart ?? []} label={partLabel} />
           <BreakdownTable
             t={t}
             caption={r.byType}
             rows={attempt.result?.byType ?? []}
             label={typeLabel}
-            lessonFor={(key) => lessonForQuestionType("reading", key as QuestionGroupType)}
+            lessonFor={(key) => lessonForQuestionType(skill, key as QuestionGroupType)}
           />
           <p className="text-sm text-muted-foreground">{r.focusHint}</p>
         </TabsContent>
@@ -105,10 +110,35 @@ export function ReadingResult({ t, attempt, test }: Props) {
             ))}
           </ol>
         </TabsContent>
+
+        {hasTranscripts && (
+          <TabsContent value="transcript" className="flex flex-col gap-6">
+            <p className="text-sm text-muted-foreground">{r.transcriptHint}</p>
+            {transcripts.map((text, i) =>
+              text.trim() ? (
+                <section key={i} aria-labelledby={`transcript-${i}`} className="flex flex-col gap-2">
+                  <h2 id={`transcript-${i}`} className="font-semibold">
+                    {format(t.test.part, { n: i + 1 })}
+                  </h2>
+                  {audioUrls[i] && (
+                    <audio
+                      controls
+                      preload="none"
+                      src={audioUrls[i]}
+                      className="w-full"
+                      aria-label={format(t.test.part, { n: i + 1 })}
+                    />
+                  )}
+                  <p className="whitespace-pre-line leading-relaxed">{text}</p>
+                </section>
+              ) : null,
+            )}
+          </TabsContent>
+        )}
       </Tabs>
 
       <div className="flex flex-wrap gap-3">
-        <Link href="/reading" className={buttonVariants()}>
+        <Link href={`/${skill}`} className={buttonVariants()}>
           {r.tryAnother}
         </Link>
         <Link href="/dashboard" className={buttonVariants({ variant: "outline" })}>

@@ -5,11 +5,11 @@ import { ModeChooser } from "@/components/mode-chooser";
 import { Badge } from "@/components/ui/badge";
 import { requireUser } from "@/lib/auth/require-user";
 import { listOwnAttempts } from "@/lib/db/attempts";
-import { getReadingTest, getWritingTest } from "@/lib/db/content";
+import { getListeningTest, getReadingTest, getWritingTest } from "@/lib/db/content";
 import { format } from "@/lib/i18n";
 
 type Props = {
-  skill: "reading" | "writing";
+  skill: "reading" | "listening" | "writing";
   params: Promise<{ testId: string }>;
 };
 
@@ -17,12 +17,21 @@ type Props = {
 export async function TestStart({ skill, params }: Props) {
   const { testId } = await params;
   const { user, t } = await requireUser();
-  const test = skill === "reading" ? await getReadingTest(testId) : await getWritingTest(testId);
+  const test =
+    skill === "reading"
+      ? await getReadingTest(testId)
+      : skill === "listening"
+        ? await getListeningTest(testId)
+        : await getWritingTest(testId);
   if (!test) {
     notFound();
   }
   const open = (await listOwnAttempts(user, skill)).find((a) => a.testId === test.id && !a.submittedAt);
-  const instructions = skill === "reading" ? t.start.readingInstructions : t.start.writingInstructions;
+  const instructions = {
+    reading: t.start.readingInstructions,
+    listening: t.start.listeningInstructions,
+    writing: t.start.writingInstructions,
+  }[skill];
   const typeLabel = test.type === "academic" ? t.onboarding.academic : t.onboarding.general;
 
   return (
@@ -59,7 +68,15 @@ export async function TestStart({ skill, params }: Props) {
         </p>
       )}
 
-      <ModeChooser t={t.start} writingT={skill === "writing" ? t.writing : undefined} skill={skill} testId={test.id} durationMin={test.durationMin} action={startAttempt} />
+      <ModeChooser
+        t={t.start}
+        writingT={skill === "writing" ? t.writing : undefined}
+        listeningT={skill === "listening" ? t.listening : undefined}
+        skill={skill}
+        testId={test.id}
+        durationMin={test.durationMin}
+        action={startAttempt}
+      />
     </>
   );
 }

@@ -48,7 +48,7 @@
           "instructions": "Answer the question below. Write NO MORE THAN TWO WORDS AND/OR A NUMBER.",
           "wordLimit": { "maxWords": 2, "allowNumber": true },
           "questions": [
-            { "number": 6, "text": "Where should visitors leave large bags?", "answers": ["cloakroom", "the cloakroom", "in the cloakroom"] }
+            { "number": 6, "text": "Where should visitors leave large bags?", "answers": ["cloakroom", "the cloakroom"] }
           ]
         }
       ]

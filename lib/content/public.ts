@@ -9,6 +9,7 @@ import {
   type ContentSkill,
   type ContentTest,
   type Difficulty,
+  type ListeningTestContent,
   type QuestionGroupType,
   type ReadingTestContent,
   type TestType,
@@ -54,6 +55,18 @@ export type PublicReadingTest = TestSummary & {
   skill: "reading";
   totalQuestions: number;
   passages: { title: string; text: string; groups: PublicGroup[] }[];
+};
+
+export type PublicListeningPart = {
+  audioUrl: string;
+  groups: PublicGroup[];
+};
+
+/** Listening without answers or transcripts; transcripts are shown only after submit. */
+export type PublicListeningTest = TestSummary & {
+  skill: "listening";
+  totalQuestions: number;
+  parts: PublicListeningPart[];
 };
 
 export type PublicWritingTask = {
@@ -115,6 +128,21 @@ export function toPublicReadingTest(
     passages: test.passages.map((p) => ({
       title: p.title,
       text: p.text,
+      groups: p.groups.map((g) => toPublicGroup(g, resolveMedia)),
+    })),
+  };
+}
+
+export function toPublicListeningTest(
+  test: ListeningTestContent,
+  resolveMedia: MediaUrlResolver,
+): PublicListeningTest {
+  return {
+    ...toSummary(test),
+    skill: "listening",
+    totalQuestions: questionCount(test),
+    parts: test.parts.map((p) => ({
+      audioUrl: resolveMedia(p.audio),
       groups: p.groups.map((g) => toPublicGroup(g, resolveMedia)),
     })),
   };

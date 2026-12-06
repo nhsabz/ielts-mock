@@ -21,7 +21,7 @@ const filtersSchema = z.object({
 });
 
 type Props = {
-  skill: "reading" | "writing";
+  skill: "reading" | "listening" | "writing";
   searchParams: Promise<Record<string, string | string[] | undefined>>;
 };
 

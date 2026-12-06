@@ -4,6 +4,7 @@ import { useId, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
+import { SoundCheck } from "@/components/listening/sound-check";
 import type { Dictionary } from "@/lib/i18n";
 import { format } from "@/lib/i18n";
 
@@ -11,17 +12,20 @@ type Props = {
   t: Dictionary["start"];
   /** Writing offers Timed (auto-submit) or Untimed instead of Practice / Exam. */
   writingT?: Dictionary["writing"];
-  skill: "reading" | "writing";
+  /** Listening adds a sound check and has no timer choice: the audio sets the pace. */
+  listeningT?: Dictionary["listening"];
+  skill: "reading" | "listening" | "writing";
   testId: string;
   durationMin: number;
   action: (formData: FormData) => void | Promise<void>;
 };
 
 /** Practice vs Exam, and (for Practice) timer or not. */
-export function ModeChooser({ t, writingT, skill, testId, durationMin, action }: Props) {
+export function ModeChooser({ t, writingT, listeningT, skill, testId, durationMin, action }: Props) {
   const [mode, setMode] = useState<"practice" | "exam">("practice");
   const [timer, setTimer] = useState<"untimed" | "timed">("untimed");
   const [pending, setPending] = useState(false);
+  const [soundOk, setSoundOk] = useState(false);
   const ids = useId();
 
   return (
@@ -56,13 +60,15 @@ export function ModeChooser({ t, writingT, skill, testId, durationMin, action }:
             onValueChange={(value) => setMode(value as "practice" | "exam")}
             aria-labelledby={`${ids}-mode`}
           >
-            <ModeOption value="practice" title={t.practice} hint={t.practiceHint} />
-            <ModeOption value="exam" title={t.exam} hint={format(t.examHint, { n: durationMin })} />
+            <ModeOption value="practice" title={t.practice} hint={listeningT?.practiceHint ?? t.practiceHint} />
+            <ModeOption value="exam" title={t.exam} hint={listeningT?.examHint ?? format(t.examHint, { n: durationMin })} />
           </RadioGroup>
         </fieldset>
       )}
 
-      {!writingT && mode === "practice" && (
+      {listeningT && <input type="hidden" name="timer" value="untimed" />}
+
+      {!writingT && !listeningT && mode === "practice" && (
         <fieldset className="flex flex-col gap-2">
           <legend id={`${ids}-timer`} className="mb-2 text-sm font-medium">
             {t.timer}
@@ -79,7 +85,9 @@ export function ModeChooser({ t, writingT, skill, testId, durationMin, action }:
         </fieldset>
       )}
 
-      <Button type="submit" size="lg" disabled={pending}>
+      {listeningT && <SoundCheck t={listeningT} confirmed={soundOk} onConfirmedChange={setSoundOk} />}
+
+      <Button type="submit" size="lg" disabled={pending || (listeningT !== undefined && !soundOk)}>
         {t.begin}
       </Button>
     </form>

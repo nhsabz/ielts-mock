@@ -94,6 +94,13 @@ describe("contentTestSchema rules", () => {
     expect(issues(test).join()).toMatch(/word limit/);
   });
 
+  it("rejects an accepted answer that breaks its own word limit", () => {
+    const test = reading();
+    const group = test.passages[0].groups[1];
+    group.questions[0].answers = [...group.questions[0].answers, "far too many words for this"];
+    expect(issues(test).join()).toMatch(/longer than the word limit/);
+  });
+
   it("requires an image for labelling groups", () => {
     const test = reading();
     delete test.passages[2].groups[0].image;
