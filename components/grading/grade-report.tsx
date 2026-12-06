@@ -5,7 +5,14 @@ import type { Dictionary } from "@/lib/i18n";
 import { format } from "@/lib/i18n";
 import { AnnotatedEssay } from "./annotated-essay";
 
-type Props = { t: Dictionary; taskNo: 1 | 2; essay: string; result: GradingResultView };
+type Props = {
+  t: Dictionary;
+  taskNo: 1 | 2;
+  essay: string;
+  result: GradingResultView;
+  /** Replaces the "Graded by" line, e.g. on the example report, which no model graded. */
+  footnote?: string;
+};
 
 export function criterionNames(t: Dictionary, taskNo: 1 | 2): Record<Criterion, string> {
   const g = t.grading;
@@ -18,7 +25,7 @@ export function criterionNames(t: Dictionary, taskNo: 1 | 2): Record<Criterion, 
 }
 
 /** One graded task: band per criterion with quoted evidence, the annotated essay and the top 3 fixes. */
-export function GradeReport({ t, taskNo, essay, result }: Props) {
+export function GradeReport({ t, taskNo, essay, result, footnote }: Props) {
   const g = t.grading;
   const names = criterionNames(t, taskNo);
   const { grade } = result;
@@ -115,7 +122,8 @@ export function GradeReport({ t, taskNo, essay, result }: Props) {
       />
 
       <p className="text-xs text-muted-foreground">
-        {format(g.gradedBy, { provider: result.provider.replace("(own key)", `(${g.ownKey})`), model: result.model })}{" "}
+        {footnote ??
+          format(g.gradedBy, { provider: result.provider.replace("(own key)", `(${g.ownKey})`), model: result.model })}{" "}
         {t.common.estimateNote}
       </p>
     </div>

@@ -8,6 +8,7 @@ import { PassageView } from "@/components/reading/passage-view";
 import { QuestionGroup } from "@/components/reading/question-group";
 import { QuestionNavigator, type NavigatorPart } from "@/components/reading/question-navigator";
 import { SubmitDialog } from "@/components/test/submit-dialog";
+import { FullScreenButton } from "@/components/test/full-screen-button";
 import { SaveIndicator, TestClock } from "@/components/test/test-status";
 import { readBackup, useAutosave } from "@/components/test/use-autosave";
 import { useTestClock } from "@/components/test/use-test-clock";
@@ -196,6 +197,7 @@ export function ReadingTest({ t, vocabT, test, attempt, serverNow }: Props) {
         </div>
         <SaveIndicator t={t} status={autosave.status} />
         <TestClock t={t} elapsed={clock.elapsed} remaining={clock.remaining} />
+        <FullScreenButton t={t} />
         <Button type="button" onClick={() => setConfirmOpen(true)} disabled={submitting}>
           {submitting ? t.submitting : t.submit}
         </Button>

@@ -5,6 +5,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { cn } from "cn";
 import { submitWritingAttempt } from "@/app/attempts/writing-actions";
 import { SubmitDialog } from "@/components/test/submit-dialog";
+import { FullScreenButton } from "@/components/test/full-screen-button";
 import { SaveIndicator, TestClock } from "@/components/test/test-status";
 import { readBackup, useAutosave } from "@/components/test/use-autosave";
 import { useTestClock } from "@/components/test/use-test-clock";
@@ -115,6 +116,7 @@ export function WritingTest({ t, tw, title, tasks, attempt, serverNow }: Props) 
         <h1 className="min-w-0 flex-1 truncate text-base font-semibold">{title}</h1>
         <SaveIndicator t={t} status={autosave.status} />
         <TestClock t={t} elapsed={clock.elapsed} remaining={clock.remaining} />
+        <FullScreenButton t={t} />
         <Button type="button" onClick={() => setConfirmOpen(true)} disabled={submitting}>
           {submitting ? t.submitting : t.submit}
         </Button>
