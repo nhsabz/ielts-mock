@@ -57,7 +57,7 @@ The app is called **OpenMock** everywhere (UI in English and Bangla, README, SPE
 The auto-mode safety check blocked me from changing your **remote** Supabase database, so I didn't try another way. Please run:
 
 ```powershell
-pnpm supabase db push
+pnpm supabase db push --remote
 ```
 
 It applies these migrations, in order:
