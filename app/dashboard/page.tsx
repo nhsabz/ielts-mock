@@ -1,4 +1,4 @@
-import { BookOpen } from "lucide-react";
+import { BookOpen, MessagesSquare } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { redirect } from "next/navigation";
@@ -70,6 +70,9 @@ async function Dashboard() {
         <div className="flex flex-wrap items-center gap-1">
           <Link href="/plan" className={buttonVariants({ variant: "ghost" })}>
             {t.plan.link}
+          </Link>
+          <Link href="/tutor" className={buttonVariants({ variant: "ghost" })}>
+            {t.tutor.link}
           </Link>
           <Link href="/reports" className={buttonVariants({ variant: "ghost" })}>
             {t.reports.link}
@@ -172,6 +175,20 @@ async function Dashboard() {
         <span className="flex flex-col">
           <span className="font-semibold group-hover:underline">{t.study.dashboardLink}</span>
           <span className="text-sm text-muted-foreground">{t.study.dashboardHint}</span>
+        </span>
+      </Link>
+
+      <Link
+        href="/tutor"
+        className="group flex items-center gap-4 rounded-2xl border bg-gradient-to-r from-primary/15 to-transparent p-4 outline-none transition-colors hover:border-primary focus-visible:ring-2 focus-visible:ring-ring"
+        data-testid="dashboard-tutor"
+      >
+        <span aria-hidden="true" className="flex size-11 shrink-0 items-center justify-center rounded-xl bg-primary text-primary-foreground">
+          <MessagesSquare className="size-5" />
+        </span>
+        <span className="flex flex-col">
+          <span className="font-semibold group-hover:underline">{t.tutor.title}</span>
+          <span className="text-sm text-muted-foreground">{t.tutor.dashboardHint}</span>
         </span>
       </Link>
 
