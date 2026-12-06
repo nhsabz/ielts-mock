@@ -1,0 +1,109 @@
+{
+  "id": "reading-sample-1",
+  "skill": "reading",
+  "title": "Sample Reading Test 1: Rivers, Rooftops and Bees",
+  "type": "academic",
+  "difficulty": "easy",
+  "source": "original sample",
+  "durationMin": 60,
+  "passages": [
+    {
+      "title": "The Floating Gardens of the Delta",
+      "text": "In the low-lying wetlands of southern Bangladesh, farmers have grown vegetables on floating beds for at least two centuries. The beds, known locally as dhap, are built from water hyacinth, a fast-growing plant that most people regard as a weed. Farmers pile the hyacinth into long rafts, roughly one metre deep, and leave it to rot for several weeks. The decaying plants become a rich compost that can support seedlings of okra, gourds and spinach.\n\nBecause the beds rise and fall with the water, they are not damaged by the seasonal floods that destroy ordinary fields. A typical bed lasts a single growing season; afterwards, the remains are used as fertiliser on land that has dried out. Researchers estimate that a family working three beds can feed itself for most of the monsoon and sell the surplus at local markets.\n\nThe method has attracted interest from development agencies, which see it as a low-cost way to adapt to rising water levels. However, farmers point out that the work is labour-intensive, and that hyacinth is becoming harder to find in some districts where canals have been cleared.",
+      "groups": [
+        {
+          "type": "tfng",
+          "instructions": "Do the following statements agree with the information given in the passage? Choose TRUE if the statement agrees with the information, FALSE if the statement contradicts the information, or NOT GIVEN if there is no information on this.",
+          "questions": [
+            { "number": 1, "text": "Floating beds have been used in southern Bangladesh for more than two hundred years.", "answers": ["TRUE"] },
+            { "number": 2, "text": "Most people consider water hyacinth a useful crop.", "answers": ["FALSE"] },
+            { "number": 3, "text": "Floating beds produce higher yields than ordinary fields.", "answers": ["NOT GIVEN"] }
+          ]
+        },
+        {
+          "type": "sentence_completion",
+          "instructions": "Complete the sentences below. Choose NO MORE THAN TWO WORDS from the passage for each answer.",
+          "wordLimit": { "maxWords": 2, "allowNumber": false },
+          "questions": [
+            { "number": 4, "text": "The rotting hyacinth turns into a rich ________ for young plants.", "answers": ["compost"] },
+            { "number": 5, "text": "After one season, old beds are used as ________ on dry land.", "answers": ["fertiliser", "fertilizer"] }
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Green Roofs in Growing Cities",
+      "text": "A. A green roof is a roof partly or completely covered with plants growing in a thin layer of soil. Although the idea is ancient, modern versions use lightweight materials and waterproof membranes so that they can be added to existing buildings.\n\nB. The most obvious benefit is temperature control. In summer, plants shade the roof surface and release water vapour, which can lower the temperature of the floor below by several degrees. This reduces the need for air conditioning, one of the largest uses of electricity in hot cities.\n\nC. Green roofs also slow down rainwater. Instead of rushing into drains during a storm, water is held by the soil and released gradually. City engineers value this because overloaded drains are a major cause of street flooding.\n\nD. Critics note that the costs are significant. A green roof must be inspected regularly, and some older buildings need strengthening before they can carry the extra weight of wet soil.",
+      "groups": [
+        {
+          "type": "matching_headings",
+          "instructions": "The passage has four paragraphs, A–D. Choose the correct heading for paragraphs B, C and D from the list of headings below.",
+          "options": [
+            { "key": "i", "text": "Keeping buildings cool" },
+            { "key": "ii", "text": "A history of rooftop farming" },
+            { "key": "iii", "text": "Reducing the risk of floods" },
+            { "key": "iv", "text": "Practical drawbacks" },
+            { "key": "v", "text": "Choosing the right plants" }
+          ],
+          "questions": [
+            { "number": 6, "text": "Paragraph B", "answers": ["i"] },
+            { "number": 7, "text": "Paragraph C", "answers": ["iii"] },
+            { "number": 8, "text": "Paragraph D", "answers": ["iv"] }
+          ]
+        },
+        {
+          "type": "mcq_single",
+          "instructions": "Choose the correct letter, A, B, C or D.",
+          "questions": [
+            {
+              "number": 9,
+              "text": "According to the passage, modern green roofs can be added to existing buildings because",
+              "options": [
+                { "key": "A", "text": "they need no maintenance." },
+                { "key": "B", "text": "they use lightweight materials." },
+                { "key": "C", "text": "the soil is very deep." },
+                { "key": "D", "text": "city engineers pay for them." }
+              ],
+              "answers": ["B"]
+            }
+          ]
+        },
+        {
+          "type": "short_answer",
+          "instructions": "Answer the question below. Choose ONE WORD ONLY from the passage for the answer.",
+          "wordLimit": { "maxWords": 1, "allowNumber": false },
+          "questions": [
+            { "number": 10, "text": "Which type of system can be overloaded during a storm?", "answers": ["drains"] }
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Inside a Honeybee Hive",
+      "text": "A honeybee colony can contain up to 50,000 workers, a few hundred males called drones and a single queen. The workers build the comb from wax produced by glands on their bodies. Each cell of the comb is six-sided, a shape that uses the least wax to store the most honey.\n\nThe hive is organised in layers. Honey is stored in the upper part of the comb, furthest from the entrance. Below it is a band of pollen, which the bees eat for protein. The lowest, central part is the brood area, where the queen lays her eggs and the young bees develop. Near the entrance, guard bees check every insect that arrives and drive away those that do not smell like members of the colony.\n\nIn cold weather, the workers form a tight cluster around the queen and shiver their flight muscles to produce heat, keeping the centre of the cluster at about 35 degrees Celsius.",
+      "groups": [
+        {
+          "type": "diagram_labelling",
+          "instructions": "Label the diagram below. Choose ONE WORD ONLY from the passage for each answer.",
+          "wordLimit": { "maxWords": 1, "allowNumber": false },
+          "image": "media/hive-diagram.svg",
+          "questions": [
+            { "number": 11, "text": "Top of the comb: stored ________", "answers": ["honey"] },
+            { "number": 12, "text": "Middle band: ________ for protein", "answers": ["pollen"] },
+            { "number": 13, "text": "Near the entrance: ________ bees", "answers": ["guard"] }
+          ]
+        },
+        {
+          "type": "summary_completion",
+          "instructions": "Complete the summary below. Choose NO MORE THAN TWO WORDS AND/OR A NUMBER from the passage for each answer.",
+          "wordLimit": { "maxWords": 2, "allowNumber": true },
+          "context": "In winter, workers gather around the queen and shiver their [14] to make heat. The centre of the group stays at around [15] degrees.",
+          "questions": [
+            { "number": 14, "text": "", "answers": ["flight muscles"] },
+            { "number": 15, "text": "", "answers": ["35", "35 degrees"] }
+          ]
+        }
+      ]
+    }
+  ]
+}

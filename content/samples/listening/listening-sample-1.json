@@ -1,0 +1,115 @@
+{
+  "id": "listening-sample-1",
+  "skill": "listening",
+  "title": "Sample Listening Test 1: Courses, Parks and Coral",
+  "type": "academic",
+  "difficulty": "easy",
+  "source": "original sample",
+  "durationMin": 30,
+  "parts": [
+    {
+      "audio": "media/sample-1-part-1.wav",
+      "transcript": "Woman: Good morning, City Music School. Man: Hello, I'd like to book a place on the beginners' guitar course. Woman: Of course. Can I have your surname? Man: It's Hassan, H A S S A N. Woman: Thank you. The course runs on Tuesday evenings. Man: How much does it cost? Woman: It's ninety-five pounds for ten weeks. Man: And do I need my own guitar? Woman: No, we lend one to every student.",
+      "groups": [
+        {
+          "type": "form_completion",
+          "instructions": "Complete the form below. Write ONE WORD AND/OR A NUMBER for each answer.",
+          "wordLimit": { "maxWords": 1, "allowNumber": true },
+          "context": "City Music School booking form\nSurname: [1]\nDay of course: [2] evenings\nFee for ten weeks: £[3]",
+          "questions": [
+            { "number": 1, "text": "", "answers": ["Hassan"] },
+            { "number": 2, "text": "", "answers": ["Tuesday"] },
+            { "number": 3, "text": "", "answers": ["95"] }
+          ]
+        }
+      ]
+    },
+    {
+      "audio": "media/sample-1-part-2.wav",
+      "transcript": "Welcome to Lakeside Park. We are standing at the main gate. The café is straight ahead, beside the lake. If you turn left at the gate, you will find the children's playground, just before the car park. The tour today will last about forty minutes and will finish at the café.",
+      "groups": [
+        {
+          "type": "map_labelling",
+          "instructions": "Label the map below. Choose the correct letter, A–D.",
+          "image": "media/park-map.svg",
+          "options": [
+            { "key": "A", "text": "A" },
+            { "key": "B", "text": "B" },
+            { "key": "C", "text": "C" },
+            { "key": "D", "text": "D" }
+          ],
+          "questions": [
+            { "number": 4, "text": "Café", "answers": ["B"] },
+            { "number": 5, "text": "Children's playground", "answers": ["C"] }
+          ]
+        },
+        {
+          "type": "mcq_single",
+          "instructions": "Choose the correct letter, A, B or C.",
+          "questions": [
+            {
+              "number": 6,
+              "text": "How long will the tour last?",
+              "options": [
+                { "key": "A", "text": "about 30 minutes" },
+                { "key": "B", "text": "about 40 minutes" },
+                { "key": "C", "text": "about an hour" }
+              ],
+              "answers": ["B"]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "audio": "media/sample-1-part-3.wav",
+      "transcript": "Tutor: So, how are you dividing the project work? Amina: I'll do the interviews, because I've done them before. Leo: And I'll write the questionnaire. Tutor: Good. What did you find most useful in the reading? Amina: The statistics, definitely. Leo: Yes, and the case studies were helpful too. The history section was less relevant for us.",
+      "groups": [
+        {
+          "type": "matching_features",
+          "instructions": "Who will do each task? Choose the correct letter, A or B.",
+          "options": [
+            { "key": "A", "text": "Amina" },
+            { "key": "B", "text": "Leo" }
+          ],
+          "questions": [
+            { "number": 7, "text": "interviews", "answers": ["A"] },
+            { "number": 8, "text": "questionnaire", "answers": ["B"] }
+          ]
+        },
+        {
+          "type": "mcq_multiple",
+          "instructions": "Choose TWO letters, A–D. Which TWO parts of the reading did the students find useful?",
+          "choose": 2,
+          "options": [
+            { "key": "A", "text": "the statistics" },
+            { "key": "B", "text": "the history section" },
+            { "key": "C", "text": "the case studies" },
+            { "key": "D", "text": "the glossary" }
+          ],
+          "questions": [
+            { "number": 9, "text": "", "answers": ["A", "C"] },
+            { "number": 10, "text": "", "answers": ["A", "C"] }
+          ]
+        }
+      ]
+    },
+    {
+      "audio": "media/sample-1-part-4.wav",
+      "transcript": "Today's lecture is about coral reefs. Corals are animals, not plants. They get most of their food from tiny algae that live inside them. When the water becomes too warm, the algae leave and the coral turns white. This is called bleaching. Reefs cover less than one percent of the ocean floor, but they support about a quarter of all marine species.",
+      "groups": [
+        {
+          "type": "note_completion",
+          "instructions": "Complete the notes below. Write ONE WORD AND/OR A NUMBER for each answer.",
+          "wordLimit": { "maxWords": 1, "allowNumber": true },
+          "context": "Coral reefs\n• Corals are [11], not plants\n• Food comes from algae living inside them\n• Warm water causes [12]\n• Reefs support about a [13] of marine species",
+          "questions": [
+            { "number": 11, "text": "", "answers": ["animals"] },
+            { "number": 12, "text": "", "answers": ["bleaching"] },
+            { "number": 13, "text": "", "answers": ["quarter"] }
+          ]
+        }
+      ]
+    }
+  ]
+}

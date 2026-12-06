@@ -1,5 +1,5 @@
 {
-  "name": "ielts-mock",
+  "name": "openmock",
   "version": "0.1.0",
   "private": true,
   "scripts": {
@@ -10,7 +10,9 @@
     "typecheck": "next typegen && tsc --noEmit",
     "test": "vitest run",
     "test:watch": "vitest",
-    "test:e2e": "playwright test"
+    "test:e2e": "playwright test",
+    "import-content": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON scripts/import-content.ts",
+    "import-study": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON scripts/import-study.ts"
   },
   "dependencies": {
     "@base-ui/react": "^1.9.0",

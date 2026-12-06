@@ -1,4 +1,4 @@
-# IELTS Practice
+# OpenMock
 
 A free, open-source IELTS practice web app for students in Bangladesh and everywhere else. Practise all four skills, get AI band estimates and feedback in English or Bangla, and see what to fix next.
 
@@ -10,7 +10,7 @@ See [SPEC.md](SPEC.md) for the full feature plan and [BUILD_GUIDE.md](BUILD_GUID
 
 ## Status
 
-Working now: sign in (email magic link, Google), onboarding (target band, exam date, test type, feedback language), and a dashboard with an exam countdown and links to the four skills. The skill pages are placeholders.
+Working now: sign in (email magic link, Google), onboarding (target band, exam date, test type, feedback language), a dashboard, the content system (test format, database tables, import script and 2 original sample tests per skill), and Reading practice: a test library with filters, Practice and Exam modes, a computer-style test screen (timer, autosave, highlighting, notes, word meanings, question navigator) and a result page with a band estimate, breakdown and answer review. Scores are worked out on the server. Writing practice: a test library, Timed (60 minutes, auto-submit) or Untimed, a test screen with the prompt and chart beside the answer, a live word count, autosave, and a "custom question" mode where you paste your own Task 1 or Task 2 question (and upload a chart). AI grading of Writing: essays go into a queue and are graded in the background by free AI models (Gemini, then Z.ai GLM-4.7-Flash, then an OpenRouter free model if one is busy). The result shows the Writing band, a band per criterion with quotes from the essay as evidence, the essay with clickable corrections, and the top 3 fixes in English and Bangla. Students can add their own free API key in Settings. Study: 27 short lessons covering every question type (tips, step-by-step methods, examples, useful phrases and common mistakes) in English and Bangla, open to everyone at `/study`, linked from weak question types on Reading results. Progress: the dashboard shows your latest band per skill, an overall estimate against your target, practice minutes for the last 7 days, your last 5 results and your weak Reading/Listening question types (last 90 days) with links to practise and to the matching lesson. `/reports` lists every finished test with skill and date filters, your best band and tests this week (weeks start on Monday, Bangladesh time). Listening practice: a test library, a sound check before each test, Practice mode (play/pause, skip ±10 seconds, speed 0.5×–2×, volume) and Exam mode (each part plays once with volume control only, the questions follow the recording, a reload carries on where the audio was, and a 2-minute final review ends with an automatic submit). Listening is marked on the server with exact spelling and the listed alternatives; the result page adds a transcript tab with each part's recording to replay. The content validator also rejects an accepted answer that is longer than its word limit. Speaking practice: a microphone check, Part 1 questions, a Part 2 cue card (1 minute to prepare with a notes box, then up to 2 minutes of recording) and Part 3 discussion, with questions shown and read aloud; each answer is recorded in the browser, converted to 16 kHz WAV and saved to private storage, and can be played back and recorded again. A custom cue card mode lets you type your own Part 2 topic. AI grading of Speaking runs in the same queue: Gemini listens to the audio (and judges pronunciation); if it is busy, the answers are transcribed by speech-to-text (Groq Whisper by default) and graded as text, with pronunciation marked "not assessed". The result shows the Speaking band, a band per criterion with evidence, your transcripts with corrections, better ways to say things, the top 3 fixes in English and Bangla, and playback of every answer.
 
 ## Tech stack
 
@@ -18,7 +18,7 @@ Next.js 16 (App Router, Cache Components) · TypeScript (strict) · Tailwind CSS
 
 ## Run it locally
 
-You need Node.js 20 or newer, pnpm and a free [Supabase](https://supabase.com) project.
+You need Node.js 22.18 or newer (the import script uses Node's built-in TypeScript support), pnpm and a free [Supabase](https://supabase.com) project.
 
 1. Install dependencies:
    ```
@@ -38,11 +38,29 @@ You need Node.js 20 or newer, pnpm and a free [Supabase](https://supabase.com) p
 4. In the Supabase dashboard:
    - **Authentication → URL Configuration:** set Site URL to `http://localhost:3000` and add `http://localhost:3000/auth/callback` to Redirect URLs.
    - **Authentication → Providers → Google:** turn it on and paste your Google OAuth client ID and secret. In Google Cloud, the authorised redirect URI is `https://<your-project-ref>.supabase.co/auth/v1/callback`.
-5. Start the app:
+5. Add test content (format: [CONTENT_FORMAT.md](CONTENT_FORMAT.md)). Put `SUPABASE_SERVICE_ROLE_KEY` in `.env.local` (the app also needs it at runtime: answer keys are only readable with it, so Reading tests are marked on the server), then import the samples and your own tests from `content-private/`:
+   ```
+   pnpm import-content --dir content/samples
+   pnpm import-content
+   ```
+   Optional: if you have the original study handouts (PDFs named as in `lib/study/lessons/`), put them in `content-private/study/` and upload them to the private `study` bucket. Signed-in students then see a link to them on each lesson:
+   ```
+   pnpm import-study
+   ```
+6. Set up AI grading (Writing). In `.env.local`, add at least one free key: `GEMINI_API_KEY` ([Google AI Studio](https://aistudio.google.com/apikey)), `ZAI_API_KEY` ([Z.ai](https://z.ai/manage-apikey/apikey-list)) or `OPENROUTER_API_KEY` ([OpenRouter](https://openrouter.ai/keys)). Gemini is the only one that can read Task 1 chart images. Also set `CRON_SECRET` and `API_KEY_ENCRYPTION_SECRET` to two different long random strings:
+   ```
+   node -e "console.log(require('crypto').randomBytes(32).toString('hex'))"
+   ```
+   Provider order and models live in `lib/grading/config.ts`. Each user can have `GRADING_DAILY_LIMIT` essays graded per day (default 10).
+7. Start the app:
    ```
    pnpm dev
    ```
    Open http://localhost:3000.
+
+### Grading in production
+
+Essays are graded right after submitting (Next.js `after()`), one at a time. A sweep at `/api/cron/grade` retries failed or stuck jobs and queues essays and Speaking tests held back by the daily limit. It runs once a day on Vercel Cron (`vercel.json`) and every 10 minutes from GitHub Actions (`.github/workflows/grade-sweep.yml`). For the GitHub one, add two repository secrets: `SITE_URL` (your Vercel URL) and `CRON_SECRET` (the same value as on Vercel). Set every variable from `.env.example` on Vercel too.
 
 ## Checks
 
@@ -55,17 +73,26 @@ pnpm test:e2e    # end-to-end tests (Playwright)
 
 Before the first e2e run, install the browser once: `pnpm exec playwright install chromium`.
 
-The e2e tests start their own dev server on port 3100 with `E2E_MOCK_AUTH=1`, which swaps Supabase for a fake sign-in and an in-memory profile store. They need no Supabase project and can run while `pnpm dev` is running. Mock auth refuses to start in production or on Vercel.
+The e2e tests start their own dev server on port 3100 with `E2E_MOCK_AUTH=1`, which swaps Supabase for a fake sign-in and in-memory stores, and serves tests straight from `content/samples/`. They need no Supabase project and can run while `pnpm dev` is running. Mock auth refuses to start in production or on Vercel.
 
 ## Project layout
 
 ```
-app/                 routes: landing, login, auth callback, onboarding, dashboard, skill pages
+app/                 routes: landing, login, auth callback, onboarding, dashboard, reports, skill pages
 components/          UI components (components/ui is shadcn/ui)
 lib/auth/            current user, sign-in and sign-out (Supabase or e2e mock)
 lib/db/              Supabase client and queries
 lib/profile/         profile validation (Zod)
 lib/i18n/            English and Bangla UI text
+lib/content/         test content schemas (Zod) and import logic
+lib/scoring/         answer checking and raw score -> band (approximate tables)
+lib/attempts/        attempt types and progress status
+lib/reading/         Reading screen helpers (highlights, gaps, answers)
+lib/listening/       Listening player helpers (skips, volume, Exam review limit)
+lib/writing/         word count and Writing task loading
+content/samples/     2 original sample tests per skill (committed)
+content-private/     your question bank (git-ignored)
+scripts/             import-content.ts
 supabase/migrations/ SQL migrations (never edit the database by hand)
 tests/unit/          Vitest tests
 tests/e2e/           Playwright tests
@@ -73,4 +100,4 @@ tests/e2e/           Playwright tests
 
 ## Privacy
 
-Your profile is stored in Supabase and protected by row-level security, so only you can read or change it. When AI grading is added, essays and recordings will be sent to Google, Z.ai or OpenRouter for grading, and free tiers may use that data for training.
+Your profile and test attempts are stored in Supabase and protected by row-level security, so only you can read them. Charts you upload for a custom Writing question go to a private storage folder only you can read. In Practice mode, a word you look up is sent on its own to the free dictionaryapi.dev service. When AI grading is added, essays and recordings will be sent to Google, Z.ai or OpenRouter for grading, and free tiers may use that data for training.

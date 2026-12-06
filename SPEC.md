@@ -1,4 +1,4 @@
-# SPEC.md — IELTS Practice (working name)
+# SPEC.md — OpenMock
 
 A free, open-source IELTS preparation web app. Students practise all four skills, get instant band scores and AI feedback, see their weak areas, and follow a study plan. Built for students in Bangladesh first (English + Bangla), usable by anyone.
 

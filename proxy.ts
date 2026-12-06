@@ -3,7 +3,17 @@ import { NextResponse, type NextRequest } from "next/server";
 import { MOCK_AUTH_COOKIE, isMockAuthEnabled } from "@/lib/auth/mock-mode";
 import { getSupabaseEnv } from "@/lib/env";
 
-const SIGNED_IN_ONLY = ["/dashboard", "/onboarding"];
+const SIGNED_IN_ONLY = [
+  "/dashboard",
+  "/onboarding",
+  "/reading",
+  "/listening",
+  "/writing",
+  "/speaking",
+  "/results",
+  "/settings",
+  "/reports",
+];
 const SIGNED_OUT_ONLY = ["/login"];
 
 function matches(pathname: string, prefixes: string[]): boolean {

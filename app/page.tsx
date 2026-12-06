@@ -14,9 +14,12 @@ export default function LandingPage() {
       <p lang="bn" className="text-muted-foreground">
         {tBn.common.tagline}
       </p>
-      <div>
+      <div className="flex flex-wrap gap-3">
         <Link href="/login" className={buttonVariants({ size: "lg" })}>
           {t.landing.getStarted}
+        </Link>
+        <Link href="/study" className={buttonVariants({ size: "lg", variant: "outline" })}>
+          {t.study.dashboardLink}
         </Link>
       </div>
       <p className="text-sm text-muted-foreground">{t.common.estimateNote}</p>

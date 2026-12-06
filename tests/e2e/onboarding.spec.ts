@@ -48,7 +48,7 @@ test("new user signs in, completes onboarding and sees the dashboard", async ({ 
 
   await page.getByRole("link", { name: "অনুশীলন Reading" }).click();
   await expect(page).toHaveURL(/\/reading$/);
-  await expect(page.getByRole("heading", { name: "Reading" })).toBeVisible();
+  await expect(page.getByRole("heading", { level: 1, name: /Reading/ })).toBeVisible();
 
   await page.goto("/dashboard");
   await page.getByRole("button", { name: "Sign out" }).click();

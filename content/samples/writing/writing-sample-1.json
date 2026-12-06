@@ -1,0 +1,19 @@
+{
+  "id": "writing-sample-1",
+  "skill": "writing",
+  "title": "Sample Writing Test 1: Internet Use and Online Learning",
+  "type": "academic",
+  "difficulty": "medium",
+  "source": "original sample",
+  "durationMin": 60,
+  "task1": {
+    "prompt": "The bar chart below shows the percentage of households with internet access in three countries in 2005, 2015 and 2025.\n\nSummarise the information by selecting and reporting the main features, and make comparisons where relevant.\n\nWrite at least 150 words.",
+    "image": "media/internet-access-chart.svg",
+    "minWords": 150,
+    "modelAnswer": "The bar chart compares the proportion of households with internet access in three countries in 2005, 2015 and 2025.\n\nOverall, access rose steadily in all three countries over the twenty years, and Country A had the highest figure in every year shown. The fastest growth, however, was in Country B.\n\nIn 2005, 40% of households in Country A were online, compared with a quarter in Country C and only one in ten in Country B. Ten years later, Country A had almost doubled its figure to 75%, while Country C reached 45% and Country B 35%.\n\nBy 2025, nearly all homes in Country A (95%) had internet access. Country B saw a dramatic increase to 70%, overtaking Country C, whose figure grew more slowly to 60%. In other words, Country B's rate increased sevenfold, whereas Country C's figure did not even triple.\n\nIn summary, the gap between the countries narrowed over time, although Country A remained the clear leader."
+  },
+  "task2": {
+    "prompt": "Some people believe that online courses will soon replace traditional classrooms. Others think that face-to-face teaching will always be necessary.\n\nDiscuss both views and give your own opinion.\n\nGive reasons for your answer and include any relevant examples from your own knowledge or experience.\n\nWrite at least 250 words.",
+    "minWords": 250
+  }
+}
